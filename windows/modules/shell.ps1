@@ -1,5 +1,18 @@
 Write-Step "Configuring PowerShell shell environment..."
 
+# PowerShell 7.6.6/7.6.7 can terminate before loading profiles while rendering
+# a localized update banner (PowerShell/PowerShell#28235). Set this before the
+# next pwsh process starts; 7.6.8 removes the notification feature altogether.
+$pwshCommand = Get-Command pwsh -ErrorAction SilentlyContinue
+if ($pwshCommand) {
+    $installedPwshVersion = & $pwshCommand.Source -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'
+    if ($LASTEXITCODE -eq 0 -and $installedPwshVersion -in @('7.6.6', '7.6.7')) {
+        [Environment]::SetEnvironmentVariable('POWERSHELL_UPDATECHECK', 'Off', 'User')
+        $env:POWERSHELL_UPDATECHECK = 'Off'
+        Write-Ok 'Disabled the broken PowerShell update banner; restart Windows Terminal to inherit the setting'
+    }
+}
+
 # Winget tools
 Install-WingetPackage -Id 'JanDeDobbeleer.OhMyPosh' -Name 'oh-my-posh'
 Install-WingetPackage -Id 'ajeetdsouza.zoxide' -Name 'zoxide'
@@ -73,11 +86,11 @@ function Remove-UnsafeOhMyPoshProfileInit {
 
 Remove-UnsafeOhMyPoshProfileInit
 
-# Update PSReadLine to latest (ships with PS but may be outdated)
+# Use the stable PSReadLine channel (ships with PS but may be outdated).
 $currentPSRL = (Get-Module PSReadLine -ListAvailable | Sort-Object Version -Descending | Select-Object -First 1).Version
-if ($currentPSRL -lt [version]'2.3.0') {
+if ($currentPSRL -lt [version]'2.4.5') {
     Write-Step "Updating PSReadLine..."
-    Install-Module PSReadLine -Force -AllowClobber -Scope CurrentUser -AllowPrerelease
+    Install-Module PSReadLine -Force -AllowClobber -Scope CurrentUser
     Write-Ok "PSReadLine updated"
 } else {
     Write-Skip "PSReadLine $currentPSRL is recent enough"

@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
-  "version": 2,
+  "version": 4,
   "final_space": true,
   "console_title_template": "{{ .Folder }}",
   "blocks": [
@@ -13,7 +13,7 @@
           "style": "plain",
           "foreground": "blue",
           "template": "{{ .Path }}",
-          "properties": {
+          "options": {
             "style": "full"
           }
         },
@@ -39,7 +39,7 @@
           "style": "plain",
           "foreground": "yellow",
           "template": " {{ .FormattedMs }}",
-          "properties": {
+          "options": {
             "threshold": 2000
           }
         },
