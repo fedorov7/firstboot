@@ -30,7 +30,6 @@ if (Test-CommandExists rustup) {
     $cargoTools = @(
         @{ Command = 'sccache';        Package = 'sccache' }
         @{ Command = 'cargo-add';      Package = 'cargo-edit' }
-        @{ Command = 'cargo-watch';    Package = 'cargo-watch' }
         @{ Command = 'cargo-nextest';  Package = 'cargo-nextest'; InstallArgs = @('--locked') }
         @{ Command = 'bacon';          Package = 'bacon' }
         @{ Command = 'taplo';          Package = 'taplo-cli' }

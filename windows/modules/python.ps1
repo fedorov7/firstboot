@@ -17,7 +17,8 @@ if (Test-CommandExists uv) {
     }
 
     # Install global tools
-    $uvTools = @('pyright', 'mypy', 'black', 'pytest', 'pre-commit', 'tox', 'nox', 'ipython')
+    # ty is available for project pilots; existing type-checker/LSP choices stay intact.
+    $uvTools = @('pyright', 'mypy', 'ty', 'black', 'pytest', 'pre-commit', 'tox', 'nox', 'ipython')
     foreach ($tool in $uvTools) {
         if (-not (Test-CommandExists $tool)) {
             Write-Step "Installing $tool via uv tool..."
@@ -27,6 +28,11 @@ if (Test-CommandExists uv) {
             Write-Skip "$tool already available"
         }
     }
+
+    # uv tools live outside Python's directory; expose their commands in new shells.
+    uv tool update-shell
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to configure the uv tool executable directory in PATH' }
+    Refresh-Path
 } else {
     Write-Warn "uv not found in PATH after install — restart shell and re-run"
 }

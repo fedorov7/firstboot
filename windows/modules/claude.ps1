@@ -1,19 +1,12 @@
 Write-Step "Setting up Claude CLI..."
 
-# Ensure npm is available
-if (-not (Test-CommandExists npm)) {
-    Initialize-Fnm
-    if (-not (Test-CommandExists npm)) {
-        Write-Warn "npm not available. Run nodejs module first."
-        return
-    }
-}
-
-# Install Claude CLI
+# Use the native Windows package for fresh installs; preserve existing installs.
 if (-not (Test-CommandExists claude)) {
-    Write-Step "Installing Claude CLI..."
-    npm install -g @anthropic-ai/claude-code
-    Write-Ok "Claude CLI installed"
+    Install-WingetPackage -Id 'Anthropic.ClaudeCode' -Name 'Claude Code'
+    Refresh-Path
+    if (-not (Test-CommandExists claude)) {
+        throw 'Claude CLI not found after installation. Restart the shell and re-run the claude module.'
+    }
 } else {
     Write-Skip "Claude CLI already installed"
 }
@@ -26,17 +19,25 @@ $settingsSource = Join-Path $ScriptRoot '..\roles\claude\files\settings.json'
 $settingsDest = Join-Path $claudeDir 'settings.json'
 if (Test-Path $settingsSource) {
     if (Test-Path $settingsDest) {
-        $backupPath = "$settingsDest.backup.$(Get-Date -Format 'yyyyMMdd-HHmmss')"
-        Copy-Item $settingsDest $backupPath
-        Write-Ok "Existing settings backed up to $backupPath"
+        Write-Skip "Existing Claude settings preserved (including permissions and model)"
+    } else {
+        Copy-Item -Path $settingsSource -Destination $settingsDest
+        Write-Ok "Claude settings.json deployed"
     }
-    Copy-Item -Path $settingsSource -Destination $settingsDest -Force
-    Write-Ok "Claude settings.json deployed"
 } else {
     Write-Warn "settings.json source not found at $settingsSource"
 }
 
 # ── MCP Servers ──
+# The native CLI itself does not require Node; these managed MCP servers do.
+if (-not (Test-CommandExists npx)) {
+    Initialize-Fnm
+    if (-not (Test-CommandExists npx)) {
+        Write-Warn 'Claude CLI/settings are ready. Run the nodejs module, then re-run claude to configure MCP servers and plugins.'
+        return
+    }
+}
+
 $claudeJson = Join-Path $env:USERPROFILE '.claude.json'
 $claudeConfig = if (Test-Path $claudeJson) {
     (Get-Content $claudeJson -Raw | ConvertFrom-Json)
