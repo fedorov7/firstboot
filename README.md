@@ -436,8 +436,8 @@ git clone <repo-url> ~\firstboot; cd ~\firstboot\windows
 | **ssh** | OpenSSH agent, ed25519 key, git config with delta and difftastic |
 | **neovim** | Neovim + AstroNvim config |
 | **nodejs** | fnm + Node.js LTS |
-| **python** | uv + ruff + Python 3.12 + dev tools (pyright, mypy, black, pytest, pre-commit, tox, nox, IPython) |
-| **rust** | rustup + stable toolchain + components + app-dev cargo tools (sccache, cargo-edit, cargo-watch, nextest, bacon, Taplo) |
+| **python** | uv + ruff + Python 3.12 + dev tools (pyright, mypy, ty, black, pytest, pre-commit, tox, nox, IPython), with the uv tool directory added to user PATH |
+| **rust** | rustup + stable toolchain + components + app-dev cargo tools (sccache, cargo-edit, nextest, bacon, Taplo) |
 | **cpp** | VS Build Tools check, CMake, Ninja, LLVM, meson, Cppcheck, Doxygen, Graphviz, Ccache, WinDbg, Sysinternals, vcpkg |
 | **lua** | Lua, LuaJIT, Lua Language Server, and StyLua formatter |
 | **ml** | Reusable `uv` Python environment for data/ML packages, JupyterLab, a registered `firstboot-ml` kernel, and optional TimesFM runtime |
@@ -446,9 +446,29 @@ git clone <repo-url> ~\firstboot; cd ~\firstboot\windows
 | **security_tools** | Optional module for gitleaks, trivy, osv-scanner, cargo-audit, cargo-deny, flawfinder, codespell, and reuse |
 | **cli_tools** | delta, hyperfine, just, watchexec, tokei, lazygit, dust, difftastic |
 | **codex** | Codex CLI installed in the configured fnm Node.js, allowlist-managed MCP servers, and allowlist-managed skills |
-| **claude** | Optional Claude CLI + settings + MCP servers + marketplaces + plugins |
+| **claude** | Optional Claude CLI (native WinGet package for fresh installs) + settings + MCP servers + marketplaces + plugins |
 
 ### Windows configuration
+
+Existing Codex user configuration takes precedence over bootstrap defaults;
+only explicitly supplied Codex parameters override corresponding settings.
+The optional Claude module also preserves an existing `settings.json`.
+Fresh Claude installations use `Anthropic.ClaudeCode`; update that package with
+`winget upgrade --id Anthropic.ClaudeCode --exact`. Existing installations keep
+their current update mechanism. The CLI works without Node; the managed
+`npx` MCP servers require the `nodejs` module before MCP/plugin setup can finish.
+Python tooling includes `ty` for optional project trials alongside Pyright/mypy;
+no type-checking or editor configuration is replaced.
+
+The shell module uses stable PSReadLine releases and an Oh My Posh v4 theme.
+For PowerShell 7.6.6/7.6.7, it sets the user environment variable
+`POWERSHELL_UPDATECHECK=Off` to avoid the localized update-banner startup crash.
+Restart Windows Terminal after applying it. PowerShell 7.6.8 removes the faulty
+notification feature; Microsoft Update/package-manager updates are unaffected.
+If PowerShell cannot open, launch it with `pwsh -NoLogo` to run the setup.
+
+See the [Windows tooling review, 2026-10-23](docs/windows-tooling-review-2026-10-23.md)
+for observed versions, validation, and selected development-tool recommendations.
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
@@ -474,7 +494,7 @@ git clone <repo-url> ~\firstboot; cd ~\firstboot\windows
 | `-WindowsSudoMode` | `forceNewWindow` | Sudo mode: `forceNewWindow`, `disableInput`, or `normal` |
 | `-GithubToken` | (empty) | Legacy compatibility input; GitHub MCP tokens are not written to config, use `GITHUB_PERSONAL_ACCESS_TOKEN` at runtime |
 | `-CodexMcpAllowlist` | context/OpenAI/Microsoft docs/memory defaults | Comma-separated Codex MCP allowlist |
-| `-CodexMcpDefaultDisabledServers` | context7/memory/fetch/sequential-thinking | Keep optional MCP configured but enable it only in the deep profile |
+| `-CodexMcpDefaultDisabledServers` | context7/memory/fetch/sequential-thinking | Disable optional MCP on fresh setup; profiles inherit the user's MCP state |
 | `-CodexMcpPruneUnmanaged` | off | Remove MCP servers outside the Windows Codex allowlist |
 | `-CodexGithubMcpEnabled` | off | Enable official remote GitHub MCP without storing a PAT in Codex config |
 | `-CodexGithubTokenEnvVar` | `GITHUB_PERSONAL_ACCESS_TOKEN` | Environment variable Codex uses as the GitHub MCP bearer token |
@@ -484,9 +504,8 @@ git clone <repo-url> ~\firstboot; cd ~\firstboot\windows
 | `-CodexApprovalPolicy` | `on-request` | Do not prompt for ordinary sandboxed workspace commands; allow explicit escalation prompts |
 | `-CodexApprovalsReviewer` | `user` | Send eligible approval prompts to the user |
 | `-CodexWindowsSandbox` | `elevated` | Use the stronger native Windows Codex sandbox mode |
-| `-CodexWindowsSandboxPrivateDesktop` | `$true` | Keep native Windows sandboxed processes on a private desktop |
 | `-CodexCheckForUpdateOnStartup` | `$true` | Let Codex check for CLI updates on startup |
-| `-CodexModel` | `gpt-5.6-terra` | Balanced default model for routine development |
+| `-CodexModel` | `gpt-6.1-sol` | Model for fresh setup; an existing user's choice is preserved |
 | `-CodexModelReasoningEffort` | `medium` | Balanced default reasoning; use the deep profile for difficult work |
 | `-CodexModelVerbosity` | `low` | Keep routine responses concise |
 | `-CodexServiceTier` | `default` | Preserve account default service tier unless overridden |
@@ -498,10 +517,10 @@ git clone <repo-url> ~\firstboot; cd ~\firstboot\windows
 | `-CodexPlaywrightMcpApprovalMode` | `prompt` | Keep browser automation MCP tools interactive |
 | `-CodexPruneDisabledOptionalMcp` | `$true` | Remove managed optional MCP servers when their enable flag is off |
 | `-CodexProfilesEnabled` | `$true` | Create `lean` and `deep` Codex CLI profile files |
-| `-CodexLeanProfileModel` | `gpt-5.6-terra` | Faster model for token-conscious Codex work |
-| `-CodexLeanProfileReasoningEffort` | `medium` | Balanced reasoning for the lean profile and docs/explorer agents |
+| `-CodexLeanProfileModel` | `gpt-6-luna` | Faster model for token-conscious Codex work |
+| `-CodexLeanProfileReasoningEffort` | `high` | High reasoning for the lean profile and docs/explorer agents |
 | `-CodexLeanProfileVerbosity` | `low` | Concise output for the lean profile |
-| `-CodexDeepProfileModel` | `gpt-5.6-sol` | Frontier model reserved for explicit deep work |
+| `-CodexDeepProfileModel` | `gpt-6.1-sol` | Model for explicit deep work |
 | `-CodexDeepProfileReasoningEffort` | `high` | High reasoning reserved for explicit deep work |
 | `-CodexDeepProfileVerbosity` | `medium` | More detail for explicit deep work |
 | `-CodexCustomAgentsEnabled` | `$true` | Create curated Codex custom agents |
