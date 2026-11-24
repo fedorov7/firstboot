@@ -367,6 +367,13 @@
     label: "{{ item.name }}"
   when: codex_profiles_enabled | default(true) | bool
 
+- name: Install Codex development presets profile
+  copy:
+    src: "{{ playbook_dir }}/codex/firstboot-dev.config.toml"
+    dest: "{{ user_home }}/.codex/firstboot-dev.config.toml"
+    mode: "0644"
+  when: codex_profiles_enabled | default(true) | bool
+
 - name: Remove managed Codex CLI profile files when disabled
   file:
     path: "{{ user_home }}/.codex/{{ item }}.config.toml"
@@ -375,6 +382,7 @@
     - lean
     - deep
     - astra
+    - firstboot-dev
   when: not (codex_profiles_enabled | default(true) | bool)
 
 - name: Ensure Codex custom agents directory exists

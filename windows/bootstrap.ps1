@@ -95,7 +95,7 @@
 .PARAMETER CodexPruneDisabledOptionalMcp
     Remove optional Codex MCP servers managed by this script when their enable switch is off.
 .PARAMETER CodexProfilesEnabled
-    Create lean/deep Codex CLI profile files. Enabled by default.
+    Install lean, deep, and firstboot-dev Codex CLI profiles. Enabled by default.
 .PARAMETER CodexLeanProfileModel
     Model used by the lean Codex profile and fast exploration agents.
 .PARAMETER CodexLeanProfileReasoningEffort

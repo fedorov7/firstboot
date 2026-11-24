@@ -1,0 +1,13 @@
+# Managed by firstboot. Run codex --profile firstboot-dev, then open /presets.
+
+[tui.presets."1"]
+label = "Review changes"
+input = "/review"
+
+[tui.presets."2"]
+label = "Verify changes"
+input = "Inspect the current diff and the repository's verification instructions. Run the smallest relevant existing tests or build checks. Report the commands, results, and any checks that could not run. Leave source files untouched."
+
+[tui.presets."3"]
+label = "Diagnose a failure"
+input = "Use the failure and context already in this chat. Trace it to the earliest failing step, reproduce it with the smallest safe check, and explain the evidence and a focused fix. Ask for the failing command or log if it is missing. Leave source files untouched."

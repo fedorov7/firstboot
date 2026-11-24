@@ -370,6 +370,7 @@ ensure_codex_profile_files() {
   if [[ "$CODEX_PROFILES_ENABLED" != "1" && "$CODEX_PROFILES_ENABLED" != "true" ]]; then
     remove_codex_managed_file_if_present "$codex_dir/lean.config.toml" "Codex lean profile"
     remove_codex_managed_file_if_present "$codex_dir/deep.config.toml" "Codex deep profile"
+    remove_codex_managed_file_if_present "$codex_dir/firstboot-dev.config.toml" "Codex development presets profile"
     return
   fi
 
@@ -393,6 +394,9 @@ EOF
 
   write_codex_managed_file "$codex_dir/lean.config.toml" "$lean_profile" "Codex lean profile"
   write_codex_managed_file "$codex_dir/deep.config.toml" "$deep_profile" "Codex deep profile"
+  local presets_profile
+  presets_profile="$(cat "$REPO_ROOT/codex/firstboot-dev.config.toml")" || return 1
+  write_codex_managed_file "$codex_dir/firstboot-dev.config.toml" "$presets_profile" "Codex development presets profile"
 }
 
 new_codex_custom_agent_content() {

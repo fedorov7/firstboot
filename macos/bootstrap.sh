@@ -333,8 +333,8 @@ Options:
   --codex-playwright-mcp-approval-mode <mode> Playwright MCP approval mode (default: prompt).
   --codex-prune-disabled-optional-mcp Remove disabled optional MCP servers managed by this script (default).
   --codex-keep-disabled-optional-mcp  Keep disabled optional MCP servers if already configured.
-  --codex-profiles-enabled            Create lean/deep Codex CLI profile files (default).
-  --codex-profiles-disabled           Remove managed lean/deep Codex CLI profile files.
+  --codex-profiles-enabled            Install lean, deep, and firstboot-dev profiles (default).
+  --codex-profiles-disabled           Remove managed Codex CLI profiles.
   --codex-lean-profile-model <model>  Model for the lean Codex profile.
   --codex-lean-profile-reasoning-effort <effort> Reasoning effort for the lean Codex profile.
   --codex-lean-profile-verbosity <level> Response verbosity for the lean profile.

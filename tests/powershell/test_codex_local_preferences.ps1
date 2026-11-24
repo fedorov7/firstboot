@@ -69,6 +69,7 @@ default_tools_approval_mode = "auto"
     }
 
     $codexDir = $temp
+    $script:RepoRoot = $repoRoot
     $CodexProfilesEnabled = $true
     $CodexLeanProfileModel = 'gpt-6-luna'
     $CodexLeanProfileReasoningEffort = 'high'
@@ -82,6 +83,15 @@ default_tools_approval_mode = "auto"
         if ($profile -match 'sandbox|approval|apps\.|mcp_servers|web_search|service_tier') { throw "$name profile overrides user autonomy or tools" }
         if (-not (Test-CodexConfigContent $profile)) { throw "$name profile is invalid TOML" }
     }
+    $presetsPath = Join-Path $temp 'firstboot-dev.config.toml'
+    $sourcePresets = Join-Path $repoRoot 'codex/firstboot-dev.config.toml'
+    if ((Get-Content -LiteralPath $presetsPath -Raw) -cne (Get-Content -LiteralPath $sourcePresets -Raw)) {
+        throw 'Development presets differ from the shared profile'
+    }
+    if ((Get-Content $script:ConfigToml -Raw) -cne $updated) { throw 'Provisioning profiles changed the base config' }
+    $CodexProfilesEnabled = $false
+    Set-CodexProfileFiles
+    if (Test-Path -LiteralPath $presetsPath) { throw 'Disabled profiles left the presets file installed' }
 
     $bootstrapAst = [System.Management.Automation.Language.Parser]::ParseFile(
         (Join-Path $repoRoot 'windows/bootstrap.ps1'), [ref]$tokens, [ref]$errors)

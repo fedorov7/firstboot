@@ -26,8 +26,11 @@ NAMES = {
     "Install reviewed Codex rules baseline",
     "Configure Codex skill selection overrides",
     "Create Codex CLI profile files",
+    "Install Codex development presets profile",
+    "Remove managed Codex CLI profile files when disabled",
     "Harden Codex MCP server settings",
 }
+PRESETS_PROFILE = ROOT / "codex/firstboot-dev.config.toml"
 
 
 def run_linux(directory, existing):
@@ -50,6 +53,9 @@ default_tools_approval_mode = "auto"
 command = "custom-fetch"
 enabled = true
 default_tools_approval_mode = "auto"
+[tui.presets."1"]
+label = "My preset"
+input = "/status"
 '''
     rules = config_dir / "rules/default.rules"
     if existing:
@@ -61,14 +67,16 @@ default_tools_approval_mode = "auto"
     for task in selected:
         if task["name"] == "Install reviewed Codex rules baseline":
             task["copy"] = dict(task["copy"], src=str(ROOT / "roles/codex/files/default.rules"))
-    play = [{"hosts": "localhost", "gather_facts": False,
+        if task["name"] == "Install Codex development presets profile":
+            task["copy"] = dict(task["copy"], src=str(PRESETS_PROFILE))
+    play = [{"hosts": "localhost", "gather_facts": False, "tags": ["codex"],
              "vars": {**DEFAULTS, "user_home": str(home)}, "tasks": selected}]
     play_path = directory / "play.yml"
     play_path.write_text(yaml.safe_dump(play, sort_keys=False))
 
     def apply(extra=None):
         result = subprocess.run(
-            ["ansible-playbook", "-i", "localhost,", "-c", "local", str(play_path),
+            ["ansible-playbook", "-i", "localhost,", "-c", "local", str(play_path), "--tags", "codex",
              "-e", json.dumps(extra or {})], capture_output=True, text=True,
             env={**os.environ, "ANSIBLE_LOCAL_TEMP": str(directory / "ansible")},
         )
@@ -89,11 +97,16 @@ default_tools_approval_mode = "auto"
     for name in ("lean", "deep", "astra"):
         profile = tomllib.loads((config_dir / f"{name}.config.toml").read_text())
         assert set(profile) == {"model", "model_reasoning_effort", "model_verbosity"}
+    installed_presets = config_dir / PRESETS_PROFILE.name
+    assert installed_presets.read_bytes() == PRESETS_PROFILE.read_bytes()
     assert re.search(r"changed=0\s", apply()), "Repeat provisioning was not idempotent"
     if existing:
         apply({"codex_manage_existing_config": True, "codex_model": "gpt-6.1-sol"})
         assert tomllib.loads(config.read_text())["model"] == "gpt-6.1-sol"
         assert "custom-tool" in rules.read_text(), "Config opt-in must not reset rules"
+    else:
+        apply({"codex_profiles_enabled": False})
+        assert not installed_presets.exists(), "Disabled profiles left the presets file installed"
     print(f"Linux {'existing' if existing else 'fresh'} config: PASS")
 
 
@@ -102,6 +115,7 @@ def run_macos(directory):
     function = re.search(r"(?ms)^ensure_codex_profile_files\(\) \{.*?^\}", source).group()
     script = '''set -euo pipefail
 codex_dir="$1"
+REPO_ROOT="$2"
 CODEX_PROFILES_ENABLED=1
 CODEX_LEAN_PROFILE_MODEL=gpt-6.1-terra
 CODEX_LEAN_PROFILE_REASONING_EFFORT=medium
@@ -111,10 +125,11 @@ CODEX_DEEP_PROFILE_REASONING_EFFORT=high
 CODEX_DEEP_PROFILE_VERBOSITY=medium
 write_codex_managed_file() { printf '%s\n' "$2" > "$1"; }
 '''+function+'\nensure_codex_profile_files\n'
-    subprocess.run(["bash", "-c", script, "profile-test", str(directory)], check=True)
+    subprocess.run(["bash", "-c", script, "profile-test", str(directory), str(ROOT)], check=True)
     for name in ("lean", "deep"):
         data = tomllib.loads((directory / f"{name}.config.toml").read_text())
         assert set(data) == {"model", "model_reasoning_effort", "model_verbosity"}
+    assert (directory / PRESETS_PROFILE.name).read_bytes() == PRESETS_PROFILE.read_bytes()
     # Existing configs must not reach setters, including MCP reconciliation.
     for end_marker in ("\nif ! codex_config_validate_runtime", "\nskill_source_root="):
         end = source.index(end_marker)
