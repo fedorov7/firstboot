@@ -51,14 +51,16 @@ Assert-Equal `
     -Actual (Resolve-CurrentUserCurrentHostProfilePath -ProfileObject 'D:\Profiles\Microsoft.PowerShell_profile.ps1' -DocumentsPath 'C:\fallback' -UserProfilePath 'C:\Users\fallback' -PowerShellEdition 'Core') `
     -Message 'Falls back to scalar PROFILE value when host-specific property is missing'
 
+$sampleHome = Join-Path ([System.IO.Path]::GetTempPath()) 'firstboot-shell-profile'
+$sampleDocuments = Join-Path $sampleHome 'Documents'
 Assert-Equal `
-    -Expected 'C:\Users\me\Documents\PowerShell\Microsoft.PowerShell_profile.ps1' `
-    -Actual (Resolve-CurrentUserCurrentHostProfilePath -ProfileObject $null -DocumentsPath 'C:\Users\me\Documents' -UserProfilePath 'C:\Users\me' -PowerShellEdition 'Core') `
+    -Expected (Join-Path (Join-Path $sampleDocuments 'PowerShell') 'Microsoft.PowerShell_profile.ps1') `
+    -Actual (Resolve-CurrentUserCurrentHostProfilePath -ProfileObject $null -DocumentsPath $sampleDocuments -UserProfilePath $sampleHome -PowerShellEdition 'Core') `
     -Message 'Builds PowerShell 7 profile path when PROFILE is unavailable'
 
 Assert-Equal `
-    -Expected 'C:\Users\me\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1' `
-    -Actual (Resolve-CurrentUserCurrentHostProfilePath -ProfileObject $null -DocumentsPath '' -UserProfilePath 'C:\Users\me' -PowerShellEdition 'Desktop') `
+    -Expected (Join-Path (Join-Path $sampleDocuments 'WindowsPowerShell') 'Microsoft.PowerShell_profile.ps1') `
+    -Actual (Resolve-CurrentUserCurrentHostProfilePath -ProfileObject $null -DocumentsPath '' -UserProfilePath $sampleHome -PowerShellEdition 'Desktop') `
     -Message 'Builds Windows PowerShell profile path when Documents must be inferred'
 
 Write-Host 'shell profile path tests passed'

@@ -14,31 +14,63 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - name: Install Ansible
-        run: python -m pip install ansible-core
+        run: python -m pip install 'ansible-core>=2.21,<2.22'
 
       - name: Install Ansible collections
         run: ansible-galaxy collection install -r collections/requirements.yml
 
-      - name: Run shell policy tests
+      - name: Install Codex for execpolicy checks
+        run: |
+          codex_dir="$RUNNER_TEMP/firstboot-codex"
+          npm install --prefix "$codex_dir" @openai/codex@0.172.0
+          printf '%s\n' "$codex_dir/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Run shell tests
+        run: |
+          for test in tests/shell/*.sh; do
+            bash "$test"
+          done
+          for test in tests/shell/*.py; do
+            python "$test"
+          done
+
+      - name: Check Ansible syntax
+        run: ansible-playbook site.yml --syntax-check
+
+  macos-shell:
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check macOS bootstrap
         run: |
           bash tests/shell/test_macos_bootstrap_syntax.sh
-          bash tests/shell/test_policy_hardening.sh
-          bash tests/shell/test_nvm_version_sync.sh
+          bash tests/shell/test_macos_managed_block.sh
 
-      - name: Run PowerShell policy tests
+  windows-powershell:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run PowerShell tests
         shell: pwsh
         run: |
           foreach ($test in Get-ChildItem tests/powershell/*.ps1) {
             & $test.FullName
           }
-
-      - name: Check Ansible syntax
-        run: ansible-playbook site.yml --syntax-check

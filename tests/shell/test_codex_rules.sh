@@ -31,6 +31,8 @@ cases = [
     (["git", "commit", "-m", "update"], "allow"),
     (["git", "commit", "--amend", "--no-edit"], "prompt"),
     (["git", "rebase", "main"], "prompt"),
+    (["git", "gc", "--prune"], "prompt"),
+    (["git", "gc", "--prune=now"], "prompt"),
     (["rm", "-rf", "/tmp/example"], "prompt"),
     (["scp", "example.invalid:/tmp/log", "/tmp/log"], "allow"),
     (["rsync", "-av", "example.invalid:/tmp/logs/", "/tmp/logs/"], "allow"),

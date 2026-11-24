@@ -296,8 +296,9 @@ if (-not $source.Contains('function ConvertTo-CodexTomlBoolean')) {
 }
 
 foreach ($unsafePattern in @('["pwsh"]', '["wsl", "bash", "-lc"]', '["wsl", "-e", "bash"]')) {
-    if (-not $source.Contains($unsafePattern)) {
-        throw "Windows Codex module must know how to remove unsafe shell wrapper rule: $unsafePattern"
+    if ($source.Contains("Set-CodexAllowRule '$unsafePattern'") -or
+        $source -match ('pattern\s*=\s*' + [regex]::Escape($unsafePattern) + ',\s*decision\s*=\s*"allow"')) {
+        throw "Windows Codex module must not allow broad shell wrapper rule: $unsafePattern"
     }
 }
 
@@ -467,8 +468,8 @@ foreach ($removedSetting in @(
     }
 }
 
-if (-not $source.Contains('Remove-CodexLegacyAgentsTable')) {
-    throw 'Codex module must clean legacy managed [agents] table from config.toml'
+if ($source -match '(?m)^\s*Remove-CodexLegacyAgentsTable\b') {
+    throw 'Codex module must preserve supported settings in an existing agents table'
 }
 
 if (-not $source.Contains('Remove-CodexMisplacedTopLevelSettings')) {
@@ -511,7 +512,7 @@ if ($linuxRoleSource -notmatch 'Set Codex workspace access defaults') {
     throw 'Linux Codex role must apply workspace access defaults to config.toml'
 }
 
-if ($linuxRoleSource -notmatch 'codex_approval_policy \| default\(''on-request''\)') {
+if (-not $linuxRoleSource.Contains("codex_approval_policy | default(''on-request'')")) {
     throw 'Linux Codex role must default approval_policy to on-request'
 }
 
@@ -553,8 +554,8 @@ if ($macosBootstrapSource -notmatch 'CODEX_APPROVAL_POLICY="\$\{CODEX_APPROVAL_P
     throw 'macOS bootstrap must default CODEX_APPROVAL_POLICY to on-request'
 }
 
-if ($macosBootstrapSource -notmatch 'CODEX_APPROVALS_REVIEWER="\$\{CODEX_APPROVALS_REVIEWER:-user\}"') {
-    throw 'macOS bootstrap must default CODEX_APPROVALS_REVIEWER to user'
+if ($macosBootstrapSource -notmatch 'CODEX_APPROVALS_REVIEWER="\$\{CODEX_APPROVALS_REVIEWER:-auto_review\}"') {
+    throw 'macOS bootstrap must default CODEX_APPROVALS_REVIEWER to auto_review'
 }
 
 if (-not $macosBootstrapSource.Contains('CODEX_MCP_ALLOWLIST="${CODEX_MCP_ALLOWLIST:-context7,openaiDeveloperDocs,microsoft-learn,memory,fetch,sequential-thinking}"')) {
@@ -605,8 +606,8 @@ if (-not $macosCodexSource.Contains('upsert_codex_top_level_setting model "\"$CO
     throw 'macOS Codex module must apply Codex model to config.toml'
 }
 
-if (-not $macosCodexSource.Contains('remove_codex_legacy_agents_table')) {
-    throw 'macOS Codex module must clean legacy managed [agents] table from config.toml'
+if ($macosCodexSource -match '(?m)^\s*remove_codex_legacy_agents_table\b') {
+    throw 'macOS Codex module must preserve supported settings in an existing agents table'
 }
 
 if (-not $macosCodexSource.Contains('remove_codex_misplaced_top_level_settings')) {

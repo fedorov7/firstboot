@@ -95,8 +95,8 @@ foreach ($expected in @(
     'Finding: short title',
     'Suggested Next Step: adopt, test, document, defer, or reject',
     'sandbox_mode = "{{ item.sandbox_mode }}"',
-    'Use $codex-agent-teamwork for non-trivial development',
-    'Do not add features, dependencies, refactors, configuration changes, documentation, or tests outside the acceptance criteria.'
+    'Delegate only when a bounded independent subtask',
+    'Stop when the acceptance checks pass'
 )) {
     if (-not $linuxRoleSource.Contains($expected)) {
         throw "Linux Codex role must manage agent teamwork: $expected"
