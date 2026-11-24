@@ -1070,6 +1070,33 @@
     update: true
   when: (codex_claude_skills | default([]) | length) > 0
 
+- name: Detect current Claude skills source layout
+  stat:
+    path: "{{ user_home }}/.local/share/codex/skill-sources/claude-skills/plugin/skills"
+  register: codex_claude_skills_plugin
+
+- name: Select Claude skills source directory
+  set_fact:
+    codex_claude_skills_root: >-
+      {{ user_home }}/.local/share/codex/skill-sources/claude-skills/{{
+        'plugin/skills' if codex_claude_skills_plugin.stat.isdir | default(false) else 'skills'
+      }}
+
+- name: Check selected Codex claude-skills exist
+  stat:
+    path: "{{ codex_claude_skills_root }}/{{ item }}/SKILL.md"
+    follow: true
+  register: codex_claude_skills_checks
+  loop: "{{ codex_claude_skills | default([]) }}"
+
+- name: Fail if selected Codex claude-skill is missing
+  fail:
+    msg: "Selected claude-skill '{{ item.item }}' was not found in the cloned source repo."
+  loop: "{{ codex_claude_skills_checks.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: not (item.stat.isreg | default(false))
+
 - name: Stat Codex claude-skills namespace
   stat:
     path: "{{ user_home }}/.agents/skills/claude-skills"
@@ -1105,23 +1132,9 @@
     label: "{{ item.path | basename }}"
   when: (item.path | basename) not in (codex_claude_skills | default([]))
 
-- name: Check selected Codex claude-skills exist
-  stat:
-    path: "{{ user_home }}/.local/share/codex/skill-sources/claude-skills/skills/{{ item }}"
-  register: codex_claude_skills_checks
-  loop: "{{ codex_claude_skills | default([]) }}"
-
-- name: Fail if selected Codex claude-skill is missing
-  fail:
-    msg: "Selected claude-skill '{{ item.item }}' was not found in the cloned source repo."
-  loop: "{{ codex_claude_skills_checks.results | default([]) }}"
-  loop_control:
-    label: "{{ item.item }}"
-  when: not (item.stat.isdir | default(false))
-
 - name: Symlink selected Codex claude-skills
   file:
-    src: "{{ user_home }}/.local/share/codex/skill-sources/claude-skills/skills/{{ item }}"
+    src: "{{ codex_claude_skills_root }}/{{ item }}"
     dest: "{{ user_home }}/.agents/skills/claude-skills/{{ item }}"
     state: link
     force: true

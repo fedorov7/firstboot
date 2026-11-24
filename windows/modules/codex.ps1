@@ -1020,16 +1020,22 @@ function Sync-CodexSkillNamespace {
         Write-Skip "$Namespace skills already cloned, updated"
     }
 
+    $skillsRoot = Join-Path $sourceDir 'skills'
+    $pluginSkills = Join-Path $sourceDir 'plugin\skills'
+    if ($Namespace -eq 'claude-skills' -and (Test-Path -LiteralPath $pluginSkills -PathType Container)) {
+        $skillsRoot = $pluginSkills
+    }
+
     foreach ($skill in $Skills) {
-        $sourceSkill = Join-Path $sourceDir "skills\$skill"
+        $sourceSkill = Join-Path $skillsRoot $skill
         if (-not (Test-Path $sourceSkill)) {
             throw "Selected $Namespace skill '$skill' was not found in $sourceDir."
         }
 
         $destSkill = Join-Path $namespaceDir $skill
         $shouldCreateLink = $true
-        if (Test-Path $destSkill) {
-            $destItem = Get-Item -LiteralPath $destSkill -Force
+        $destItem = Get-Item -LiteralPath $destSkill -Force -ErrorAction SilentlyContinue
+        if ($destItem) {
             $destTargets = @($destItem.Target)
             if ($destItem.LinkType -eq 'SymbolicLink' -and $sourceSkill -in $destTargets) {
                 Write-Skip "$Namespace skill already present: $skill"

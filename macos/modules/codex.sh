@@ -1673,8 +1673,13 @@ sync_codex_skill_namespace() {
     write_skip "$namespace skills already cloned, updated"
   fi
 
+  local skills_root="$source_dir/skills"
+  if [[ "$namespace" == "claude-skills" && -d "$source_dir/plugin/skills" ]]; then
+    skills_root="$source_dir/plugin/skills"
+  fi
+
   for skill_name in "${selected_skills[@]}"; do
-    local source_skill="$source_dir/skills/$skill_name"
+    local source_skill="$skills_root/$skill_name"
     local dest_skill="$namespace_dir/$skill_name"
     if [[ ! -d "$source_skill" ]]; then
       write_warn "Selected $namespace skill '$skill_name' was not found in $source_dir."
