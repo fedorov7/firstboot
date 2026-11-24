@@ -66,7 +66,7 @@
 .PARAMETER CodexCheckForUpdateOnStartup
     Let Codex check for CLI updates at startup.
 .PARAMETER CodexModel
-    Model for fresh Codex setup (default: gpt-6.1-sol).
+    Model for fresh Codex setup (default: gpt-6.2-sol).
     Existing user configuration is preserved unless its parameter is explicitly supplied.
 .PARAMETER CodexModelReasoningEffort
     Codex reasoning effort (default: medium).
@@ -170,7 +170,7 @@ param(
     [string]$CodexApprovalsReviewer = "user",
     [string]$CodexWindowsSandbox = "elevated",
     [bool]$CodexCheckForUpdateOnStartup = $true,
-    [string]$CodexModel = "gpt-6.1-sol",
+    [string]$CodexModel = "gpt-6.2-sol",
     [string]$CodexModelReasoningEffort = "medium",
     [string]$CodexModelVerbosity = "low",
     [string]$CodexServiceTier = "default",
@@ -187,7 +187,7 @@ param(
     [string]$CodexLeanProfileModel = "gpt-6-luna",
     [string]$CodexLeanProfileReasoningEffort = "high",
     [string]$CodexLeanProfileVerbosity = "low",
-    [string]$CodexDeepProfileModel = "gpt-6.1-sol",
+    [string]$CodexDeepProfileModel = "gpt-6.2-sol",
     [string]$CodexDeepProfileReasoningEffort = "high",
     [string]$CodexDeepProfileVerbosity = "medium",
     [bool]$CodexCustomAgentsEnabled = $true,

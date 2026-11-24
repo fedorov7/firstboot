@@ -377,7 +377,7 @@ if ($bootstrapSource -notmatch '\[bool\]\$CodexCheckForUpdateOnStartup = \$true'
 }
 
 foreach ($expected in @(
-    '[string]$CodexModel = "gpt-6.1-sol"',
+    '[string]$CodexModel = "gpt-6.2-sol"',
     '[string]$CodexModelReasoningEffort = "medium"',
     '[string]$CodexModelVerbosity = "low"',
     '[string]$CodexServiceTier = "default"',
@@ -574,7 +574,7 @@ if ($macosBootstrapSource -notmatch 'CODEX_UPDATE_ENABLED="\$\{CODEX_UPDATE_ENAB
 }
 
 foreach ($expected in @(
-    'CODEX_MODEL="${CODEX_MODEL:-gpt-5.6-terra}"',
+    'CODEX_MODEL="${CODEX_MODEL:-gpt-6.2-sol}"',
     'CODEX_MODEL_REASONING_EFFORT="${CODEX_MODEL_REASONING_EFFORT:-medium}"',
     'CODEX_MODEL_VERBOSITY="${CODEX_MODEL_VERBOSITY:-low}"',
     'CODEX_SERVICE_TIER="${CODEX_SERVICE_TIER:-default}"',

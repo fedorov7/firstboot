@@ -12,7 +12,7 @@ foreach ($expected in @(
     '[string]$CodexLeanProfileModel = "gpt-6-luna"',
     '[string]$CodexLeanProfileReasoningEffort = "high"',
     '[string]$CodexLeanProfileVerbosity = "low"',
-    '[string]$CodexDeepProfileModel = "gpt-6.1-sol"',
+    '[string]$CodexDeepProfileModel = "gpt-6.2-sol"',
     '[string]$CodexDeepProfileReasoningEffort = "high"',
     '[string]$CodexDeepProfileVerbosity = "medium"',
     '[bool]$CodexCustomAgentsEnabled = $true',
@@ -51,10 +51,10 @@ foreach ($expected in @(
 
 foreach ($expected in @(
     'codex_profiles_enabled: true',
-    'codex_lean_profile_model: gpt-5.6-terra',
+    'codex_lean_profile_model: gpt-6.1-terra',
     'codex_lean_profile_reasoning_effort: medium',
     'codex_lean_profile_verbosity: low',
-    'codex_deep_profile_model: gpt-5.6-sol',
+    'codex_deep_profile_model: gpt-6.2-sol',
     'codex_deep_profile_reasoning_effort: high',
     'codex_deep_profile_verbosity: medium',
     'codex_custom_agents_enabled: true',
@@ -96,10 +96,10 @@ foreach ($expected in @(
 
 foreach ($expected in @(
     'CODEX_PROFILES_ENABLED="${CODEX_PROFILES_ENABLED:-1}"',
-    'CODEX_LEAN_PROFILE_MODEL="${CODEX_LEAN_PROFILE_MODEL:-gpt-5.6-terra}"',
+    'CODEX_LEAN_PROFILE_MODEL="${CODEX_LEAN_PROFILE_MODEL:-gpt-6.1-terra}"',
     'CODEX_LEAN_PROFILE_REASONING_EFFORT="${CODEX_LEAN_PROFILE_REASONING_EFFORT:-medium}"',
     'CODEX_LEAN_PROFILE_VERBOSITY="${CODEX_LEAN_PROFILE_VERBOSITY:-low}"',
-    'CODEX_DEEP_PROFILE_MODEL="${CODEX_DEEP_PROFILE_MODEL:-gpt-5.6-sol}"',
+    'CODEX_DEEP_PROFILE_MODEL="${CODEX_DEEP_PROFILE_MODEL:-gpt-6.2-sol}"',
     'CODEX_DEEP_PROFILE_REASONING_EFFORT="${CODEX_DEEP_PROFILE_REASONING_EFFORT:-high}"',
     'CODEX_DEEP_PROFILE_VERBOSITY="${CODEX_DEEP_PROFILE_VERBOSITY:-medium}"',
     'CODEX_CUSTOM_AGENTS_ENABLED="${CODEX_CUSTOM_AGENTS_ENABLED:-1}"',

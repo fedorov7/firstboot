@@ -97,7 +97,7 @@ default_tools_approval_mode = "auto"
     Set-CodexUserDefaults
     $fresh = Get-Content $script:ConfigToml -Raw
     if ($fresh -match 'sandbox_private_desktop') { throw 'Fresh config includes removed Windows setting' }
-    if (-not (Test-CodexConfigContent $fresh) -or $fresh -notmatch 'model = "gpt-6.1-sol"' -or
+    if (-not (Test-CodexConfigContent $fresh) -or $fresh -notmatch 'model = "gpt-6.2-sol"' -or
         $fresh -notmatch 'approval_policy = "on-request"' -or $fresh -notmatch 'sandbox_mode = "workspace-write"') {
         throw 'Fresh installation defaults are invalid'
     }

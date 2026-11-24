@@ -58,7 +58,7 @@ codex_sandbox_mode: workspace-write
 codex_approval_policy: on-request
 codex_approvals_reviewer: auto_review
 codex_check_for_update_on_startup: true
-codex_model: gpt-6.1-sol
+codex_model: gpt-6.2-sol
 codex_model_reasoning_effort: medium
 codex_model_verbosity: low
 codex_service_tier: default
@@ -72,13 +72,13 @@ codex_serena_mcp_approval_mode: writes
 codex_playwright_mcp_approval_mode: prompt
 codex_prune_disabled_optional_mcp: true
 codex_profiles_enabled: true
-codex_lean_profile_model: gpt-5.6-terra
+codex_lean_profile_model: gpt-6.1-terra
 codex_lean_profile_reasoning_effort: medium
 codex_lean_profile_verbosity: low
-codex_deep_profile_model: gpt-6.1-sol
+codex_deep_profile_model: gpt-6.2-sol
 codex_deep_profile_reasoning_effort: high
 codex_deep_profile_verbosity: medium
-codex_astra_profile_model: gpt-6-astra
+codex_astra_profile_model: gpt-6.2-astra
 codex_astra_profile_reasoning_effort: medium
 codex_max_concurrent_subagents: 2
 codex_custom_agents_enabled: true

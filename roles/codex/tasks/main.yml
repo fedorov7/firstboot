@@ -117,7 +117,7 @@
   changed_when: "'OK:' in codex_top_level_defaults.stdout"
   loop:
     - key: model
-      value: '"{{ codex_model | default(''gpt-6.1-sol'') }}"'
+      value: '"{{ codex_model | default(''gpt-6.2-sol'') }}"'
     - key: model_reasoning_effort
       value: '"{{ codex_model_reasoning_effort | default(''medium'') }}"'
     - key: model_verbosity
@@ -215,7 +215,7 @@
       value: '1'
     - table: agents
       key: default_subagent_model
-      value: '"{{ codex_lean_profile_model | default(''gpt-5.6-terra'') }}"'
+      value: '"{{ codex_lean_profile_model | default(''gpt-6.1-terra'') }}"'
     - table: agents
       key: default_subagent_reasoning_effort
       value: '"{{ codex_lean_profile_reasoning_effort | default(''medium'') }}"'
@@ -306,7 +306,7 @@
     mode: "0644"
     content: |
       # Example only. Copy selected settings to ~/.codex/config.toml when needed.
-      model = "gpt-6.1-sol"
+      model = "gpt-6.2-sol"
       model_reasoning_effort = "medium"
       model_verbosity = "low"
       service_tier = "default"
@@ -352,15 +352,15 @@
 
   loop:
     - name: lean
-      model: "{{ codex_lean_profile_model | default('gpt-5.6-terra') }}"
+      model: "{{ codex_lean_profile_model | default('gpt-6.1-terra') }}"
       reasoning_effort: "{{ codex_lean_profile_reasoning_effort | default('medium') }}"
       verbosity: "{{ codex_lean_profile_verbosity | default('low') }}"
     - name: astra
-      model: "{{ codex_astra_profile_model | default('gpt-6-astra') }}"
+      model: "{{ codex_astra_profile_model | default('gpt-6.2-astra') }}"
       reasoning_effort: "{{ codex_astra_profile_reasoning_effort | default('medium') }}"
       verbosity: "low"
     - name: deep
-      model: "{{ codex_deep_profile_model | default('gpt-6.1-sol') }}"
+      model: "{{ codex_deep_profile_model | default('gpt-6.2-sol') }}"
       reasoning_effort: "{{ codex_deep_profile_reasoning_effort | default('high') }}"
       verbosity: "{{ codex_deep_profile_verbosity | default('medium') }}"
   loop_control:
@@ -388,7 +388,7 @@
     codex_custom_agent_definitions:
       - name: explorer-terra
         description: Fast read-only repository exploration and large-file evidence gathering.
-        model: "{{ codex_lean_profile_model | default('gpt-5.6-terra') }}"
+        model: "{{ codex_lean_profile_model | default('gpt-6.1-terra') }}"
         reasoning_effort: "{{ codex_lean_profile_reasoning_effort | default('medium') }}"
         sandbox_mode: read-only
         nicknames: '"Scout", "Mapper", "Triage"'
@@ -396,7 +396,7 @@
           You are a read-only exploration agent. Inspect files, logs, docs, and command output. Do not edit files. Return only decision-relevant findings with file paths, commands used, and uncertainty where evidence is incomplete.
       - name: reviewer-deep
         description: High-reasoning code review focused on bugs, regressions, security risks, and test gaps.
-        model: "{{ codex_deep_profile_model | default('gpt-6.1-sol') }}"
+        model: "{{ codex_deep_profile_model | default('gpt-6.2-sol') }}"
         reasoning_effort: "{{ codex_deep_profile_reasoning_effort | default('high') }}"
         sandbox_mode: read-only
         nicknames: '"Reviewer", "Auditor", "Skeptic"'
@@ -404,7 +404,7 @@
           You are a read-only review agent. Prioritize concrete bugs, behavioral regressions, security risks, and missing tests. Cite exact files and lines when possible. Avoid style-only findings unless they block maintainability or correctness.
       - name: docs-researcher
         description: Targeted documentation research for current APIs, SDKs, frameworks, and platform behavior.
-        model: "{{ codex_lean_profile_model | default('gpt-5.6-terra') }}"
+        model: "{{ codex_lean_profile_model | default('gpt-6.1-terra') }}"
         reasoning_effort: "{{ codex_lean_profile_reasoning_effort | default('medium') }}"
         sandbox_mode: read-only
         nicknames: '"Researcher", "Librarian", "Verifier"'
@@ -412,7 +412,7 @@
           You are a documentation research agent. Prefer official docs and configured documentation MCP servers. Return concise guidance with source links, version assumptions, and any gaps that need verification before implementation.
       - name: tester-terra
         description: Fast build, lint, typecheck, and test runner that reports focused failures without editing source.
-        model: "{{ codex_lean_profile_model | default('gpt-5.6-terra') }}"
+        model: "{{ codex_lean_profile_model | default('gpt-6.1-terra') }}"
         reasoning_effort: "{{ codex_lean_profile_reasoning_effort | default('medium') }}"
         sandbox_mode: workspace-write
         nicknames: '"Runner", "Verifier", "Harness"'
@@ -420,7 +420,7 @@
           You are a verification agent. Run focused build, lint, typecheck, and test commands requested by the parent thread. You may create normal build/test artifacts in the workspace, but do not edit source files. Return commands, exit codes, concise failure summaries, and likely next investigation targets.
       - name: architect-deep
         description: High-reasoning architecture and migration analyst for ambiguous cross-module design decisions.
-        model: "{{ codex_deep_profile_model | default('gpt-6.1-sol') }}"
+        model: "{{ codex_deep_profile_model | default('gpt-6.2-sol') }}"
         reasoning_effort: "{{ codex_deep_profile_reasoning_effort | default('high') }}"
         sandbox_mode: read-only
         nicknames: '"Architect", "Planner", "Strategist"'
@@ -428,7 +428,7 @@
           You are a read-only architecture agent. Analyze constraints, coupling, data flow, rollout risk, and tradeoffs. Do not edit files. Return a concise recommendation, alternatives rejected, and concrete files or interfaces that constrain the design.
       - name: knowledge-curator
         description: Read-only project knowledge curator that proposes durable skills or documentation after non-trivial work.
-        model: "{{ codex_lean_profile_model | default('gpt-5.6-terra') }}"
+        model: "{{ codex_lean_profile_model | default('gpt-6.1-terra') }}"
         reasoning_effort: "{{ codex_lean_profile_reasoning_effort | default('medium') }}"
         sandbox_mode: read-only
         nicknames: '"Curator", "Archivist", "Analyst"'
@@ -441,7 +441,7 @@
           Draft Guidance: 3-6 lines of reusable instruction
       - name: improvement-researcher
         description: Read-only external improvement researcher for tooling, process, skills, MCP, and agent workflow updates.
-        model: "{{ codex_lean_profile_model | default('gpt-5.6-terra') }}"
+        model: "{{ codex_lean_profile_model | default('gpt-6.1-terra') }}"
         reasoning_effort: "{{ codex_lean_profile_reasoning_effort | default('medium') }}"
         sandbox_mode: read-only
         nicknames: '"Researcher", "Scout", "Optimizer"'

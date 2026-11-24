@@ -25,21 +25,21 @@ require_not_contains() {
   fi
 }
 
-require_contains group_vars/all.yml 'codex_model: gpt-6.1-sol' \
+require_contains group_vars/all.yml 'codex_model: gpt-6.2-sol' \
   'Linux must use the current Sol model by default.'
 require_contains group_vars/all.yml 'codex_model_reasoning_effort: medium' \
   'Linux must use medium reasoning by default.'
 require_contains group_vars/all.yml 'codex_model_verbosity: low' \
   'Linux must keep routine responses concise.'
-require_contains group_vars/all.yml 'codex_deep_profile_model: gpt-6.1-sol' \
+require_contains group_vars/all.yml 'codex_deep_profile_model: gpt-6.2-sol' \
   'Linux must preserve Sol for explicit deep work.'
 require_contains group_vars/all.yml 'codex_deep_profile_reasoning_effort: high' \
   'Linux must preserve high reasoning for explicit deep work.'
-require_contains roles/codex/tasks/main.yml 'model = "gpt-6.1-sol"' \
+require_contains roles/codex/tasks/main.yml 'model = "gpt-6.2-sol"' \
   'Linux permissions example must not restore the expensive default.'
-require_contains macos/modules/codex.sh 'model = "gpt-6.1-sol"' \
+require_contains macos/modules/codex.sh 'model = "gpt-6.2-sol"' \
   'macOS permissions example must not restore the expensive default.'
-require_contains windows/modules/codex.ps1 'model = "gpt-6.1-sol"' \
+require_contains windows/modules/codex.ps1 'model = "gpt-6.2-sol"' \
   'Windows permissions example must not restore the expensive default.'
 require_contains group_vars/all.yml 'codex_mcp_default_disabled_servers:' \
   'Linux must expose the default-disabled MCP allowlist.'
@@ -67,13 +67,13 @@ require_contains windows/modules/codex.ps1 "Set-CodexMcpSetting \$server 'enable
 require_not_contains windows/modules/codex.ps1 '[mcp_servers.$_]' \
   'Windows model profiles must inherit MCP state instead of enabling servers.'
 
-require_contains macos/bootstrap.sh 'CODEX_MODEL="${CODEX_MODEL:-gpt-6.1-sol}"' \
+require_contains macos/bootstrap.sh 'CODEX_MODEL="${CODEX_MODEL:-gpt-6.2-sol}"' \
   'macOS must use current Sol by default.'
-require_contains macos/bootstrap.sh 'CODEX_DEEP_PROFILE_MODEL="${CODEX_DEEP_PROFILE_MODEL:-gpt-6.1-sol}"' \
+require_contains macos/bootstrap.sh 'CODEX_DEEP_PROFILE_MODEL="${CODEX_DEEP_PROFILE_MODEL:-gpt-6.2-sol}"' \
   'macOS must preserve Sol in the deep profile.'
-require_contains windows/bootstrap.ps1 '[string]$CodexModel = "gpt-6.1-sol"' \
-  'Windows fresh installs must use GPT-6.1 Sol by default.'
-require_contains windows/bootstrap.ps1 '[string]$CodexDeepProfileModel = "gpt-6.1-sol"' \
+require_contains windows/bootstrap.ps1 '[string]$CodexModel = "gpt-6.2-sol"' \
+  'Windows fresh installs must use GPT-6.2 Sol by default.'
+require_contains windows/bootstrap.ps1 '[string]$CodexDeepProfileModel = "gpt-6.2-sol"' \
   'Windows must preserve Sol in the deep profile.'
 
 require_contains codex/skills/codex-agent-teamwork/SKILL.md \

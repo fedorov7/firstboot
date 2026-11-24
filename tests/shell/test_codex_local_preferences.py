@@ -82,7 +82,7 @@ default_tools_approval_mode = "auto"
         assert config.read_text() == original.replace("steer = true\n", ""), "Existing preferences or omitted keys changed"
         assert "custom-tool" in rules.read_text(), "User rules were overwritten"
     else:
-        assert data["model"] == "gpt-6.1-sol"
+        assert data["model"] == "gpt-6.2-sol"
         assert data["sandbox_mode"] == "workspace-write"
         assert data["approval_policy"] == "on-request"
         assert data["apps"]["_default"]["approvals_reviewer"] == "auto_review"
@@ -103,10 +103,10 @@ def run_macos(directory):
     script = '''set -euo pipefail
 codex_dir="$1"
 CODEX_PROFILES_ENABLED=1
-CODEX_LEAN_PROFILE_MODEL=gpt-5.6-terra
+CODEX_LEAN_PROFILE_MODEL=gpt-6.1-terra
 CODEX_LEAN_PROFILE_REASONING_EFFORT=medium
 CODEX_LEAN_PROFILE_VERBOSITY=low
-CODEX_DEEP_PROFILE_MODEL=gpt-6.1-sol
+CODEX_DEEP_PROFILE_MODEL=gpt-6.2-sol
 CODEX_DEEP_PROFILE_REASONING_EFFORT=high
 CODEX_DEEP_PROFILE_VERBOSITY=medium
 write_codex_managed_file() { printf '%s\n' "$2" > "$1"; }
@@ -155,7 +155,7 @@ source "$2/macos/lib/codex_config.sh"
 ''' + defaults + "\n" + functions + source[start:end]
     subprocess.run(["bash", "-c", script, "defaults-test", str(config), str(ROOT)], check=True)
     updated = tomllib.loads(config.read_text())
-    assert updated["model"] == "gpt-6.1-sol", "Explicit defaults were not applied"
+    assert updated["model"] == "gpt-6.2-sol", "Explicit defaults were not applied"
     assert updated["agents"] == tomllib.loads(original)["agents"], "Explicit defaults erased agent settings"
     print("macOS explicit defaults preserve agent settings: PASS")
 
