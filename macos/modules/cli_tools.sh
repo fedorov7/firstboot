@@ -14,4 +14,8 @@ for formula in "${cli_formulas[@]}"; do
   install_brew_formula "$formula"
 done
 
-install_cargo_binary watchexec watchexec-cli --locked
+if command_exists watchexec; then
+  write_skip "watchexec already available"
+else
+  install_brew_formula watchexec
+fi

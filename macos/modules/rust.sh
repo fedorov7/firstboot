@@ -37,9 +37,11 @@ for component in rust-analyzer clippy rustfmt; do
   fi
 done
 
-install_cargo_binary sccache sccache --locked
-install_cargo_binary cargo-add cargo-edit
-install_cargo_binary cargo-watch cargo-watch
-install_cargo_binary cargo-nextest cargo-nextest --locked
-install_cargo_binary bacon bacon
-install_cargo_binary taplo taplo-cli
+for tool in sccache cargo-nextest bacon taplo; do
+  if command_exists "$tool"; then
+    write_skip "$tool already available"
+  else
+    install_brew_formula "$tool"
+  fi
+done
+install_cargo_binary cargo-upgrade cargo-edit --locked

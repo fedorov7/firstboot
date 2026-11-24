@@ -7,6 +7,8 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
 fi
 
 SCRIPT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Read by sourced modules.
+# shellcheck disable=SC2034
 REPO_ROOT="$(cd "$SCRIPT_ROOT/.." && pwd)"
 
 detect_git_user_name() {
@@ -18,8 +20,8 @@ detect_git_user_email() {
 }
 
 detect_astronvim_repo() {
-  local nvim_dir="$HOME/.config/nvim"
-  if [[ -d "$nvim_dir/.git" ]]; then
+  local nvim_dir="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+  if [[ -e "$nvim_dir/.git" ]]; then
     git -C "$nvim_dir" remote get-url origin 2>/dev/null || true
   fi
 }
@@ -27,7 +29,9 @@ detect_astronvim_repo() {
 USER_EMAIL="${USER_EMAIL:-$(detect_git_user_email)}"
 GIT_USER_NAME="${GIT_USER_NAME:-$(detect_git_user_name)}"
 NODE_VERSION="${NODE_VERSION:-lts/*}"
-NVM_VERSION="${NVM_VERSION:-v0.40.4}"
+NVM_VERSION="${NVM_VERSION:-v0.41.0}"
+NVM_UPDATE_ENABLED="${NVM_UPDATE_ENABLED:-0}"
+PYTHON_VERSION="${PYTHON_VERSION:-3.14}"
 ASTRONVIM_REPO="${ASTRONVIM_REPO:-$(detect_astronvim_repo)}"
 GITHUB_TOKEN="${GITHUB_TOKEN:-}"
 FORCE_NEOVIM_CLEANUP="${FORCE_NEOVIM_CLEANUP:-0}"
@@ -233,7 +237,8 @@ load_nvm() {
 backup_file_if_exists() {
   local target="$1"
   if [[ -e "$target" || -L "$target" ]]; then
-    local backup="${target}.backup.$(date +%Y%m%d-%H%M%S)"
+    local backup
+    backup="${target}.backup.$(date +%Y%m%d-%H%M%S)"
     cp -R "$target" "$backup"
     write_ok "Backup created: $backup"
   fi
@@ -244,6 +249,10 @@ deploy_file() {
   local destination="$2"
   local destination_dir
   destination_dir="$(dirname "$destination")"
+  if [[ -f "$destination" ]] && cmp -s "$source" "$destination"; then
+    write_skip "$destination already current"
+    return
+  fi
   mkdir -p "$destination_dir"
   backup_file_if_exists "$destination"
   cp "$source" "$destination"
@@ -310,11 +319,13 @@ Options:
   --user-email <email>                  Git/SSH email identity.
   --git-user-name <name>                Git user.name.
   --node-version <value>                Node.js version target for nvm (default: lts/*).
-  --nvm-version <tag>                   nvm installer version (default: v0.40.4).
+  --nvm-version <tag>                   nvm installer version (default: v0.41.0).
+  --nvm-update                          Update an existing nvm installation to the selected tag.
+  --python-version <version>            Development Python version for uv (default: 3.14).
   --astronvim-repo <url>                Neovim config repository URL.
   --github-token <token>                Legacy input; MCP tokens are not written to config.
   --force-neovim-cleanup                Remove Neovim config/data before clone/update.
-  --preserve-neovim-state               Preserve Neovim state unless stale non-git config blocks cloning.
+  --preserve-neovim-state               Preserve existing Neovim state (default).
   --codex-mcp-allowlist <csv>           Codex MCP allowlist.
   --codex-mcp-default-disabled-servers <csv> MCP servers disabled by default.
   --codex-mcp-prune-unmanaged           Remove Codex MCP entries not in allowlist.
@@ -377,6 +388,8 @@ while [[ $# -gt 0 ]]; do
     --git-user-name) GIT_USER_NAME="$2"; shift 2 ;;
     --node-version) NODE_VERSION="$2"; shift 2 ;;
     --nvm-version) NVM_VERSION="$2"; shift 2 ;;
+    --nvm-update) NVM_UPDATE_ENABLED=1; shift ;;
+    --python-version) PYTHON_VERSION="$2"; shift 2 ;;
     --astronvim-repo) ASTRONVIM_REPO="$2"; shift 2 ;;
     --github-token) GITHUB_TOKEN="$2"; shift 2 ;;
     --force-neovim-cleanup) FORCE_NEOVIM_CLEANUP=1; shift ;;
@@ -441,9 +454,6 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-refresh_path
-ensure_homebrew
-
 ALL_MODULES=(
   base
   shell
@@ -486,12 +496,21 @@ else
   done < <(split_csv "$MODULES_CSV")
 fi
 
+if [[ "${#SELECTED_MODULES[@]}" -eq 0 ]]; then
+  write_warn "Select at least one module."
+  exit 1
+fi
 for module_name in "${SELECTED_MODULES[@]}"; do
   if ! array_contains "$module_name" "${ALL_MODULES[@]}"; then
     write_warn "Unknown module: $module_name"
-    continue
+    exit 1
   fi
+done
 
+refresh_path
+ensure_homebrew
+
+for module_name in "${SELECTED_MODULES[@]}"; do
   module_path="$SCRIPT_ROOT/modules/${module_name}.sh"
   if [[ ! -f "$module_path" ]]; then
     write_warn "Module not found: $module_path"

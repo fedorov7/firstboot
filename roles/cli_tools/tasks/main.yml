@@ -14,18 +14,18 @@
 
     - name: Configure wsl.conf — disable Windows PATH
       become: true
-      ini_file:
+      community.general.ini_file:
         path: /etc/wsl.conf
         section: interop
         option: appendWindowsPath
         value: "false"
-      when: wsl_check.stat.exists
+      when: wsl_check.stat.exists or 'microsoft' in (ansible_facts.kernel | lower)
 
     - name: Configure wsl.conf — automount with metadata
       become: true
-      ini_file:
+      community.general.ini_file:
         path: /etc/wsl.conf
         section: automount
         option: options
         value: "metadata,umask=22,fmask=11"
-      when: wsl_check.stat.exists
+      when: wsl_check.stat.exists or 'microsoft' in (ansible_facts.kernel | lower)

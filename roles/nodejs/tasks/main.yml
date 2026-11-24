@@ -4,14 +4,30 @@
     path: "{{ user_home }}/.nvm/nvm.sh"
   register: nvm_check
 
+- name: Read installed nvm version
+  ansible.builtin.shell: |
+    . {{ (user_home ~ '/.nvm/nvm.sh') | quote }} --no-use
+    nvm --version
+  args:
+    executable: /bin/bash
+  register: nvm_installed_version
+  changed_when: false
+  when:
+    - nvm_check.stat.exists
+    - nvm_update_enabled | bool
+
 - name: Install nvm
   ansible.builtin.shell: |
     set -o pipefail
-    curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/{{ nvm_version }}/install.sh | bash
+    curl -fsSL {{ ('https://raw.githubusercontent.com/nvm-sh/nvm/' ~ nvm_version ~ '/install.sh') | quote }} | bash
   args:
     executable: /bin/bash
-    creates: "{{ user_home }}/.nvm/nvm.sh"
-  when: not nvm_check.stat.exists
+  environment:
+    NVM_DIR: "{{ user_home }}/.nvm"
+    PROFILE: /dev/null
+  when: >-
+    not nvm_check.stat.exists or
+    ((nvm_update_enabled | bool) and nvm_installed_version.stdout != (nvm_version | regex_replace('^v', '')))
 
 - name: Check if Node.js is installed via nvm
   ansible.builtin.shell: |

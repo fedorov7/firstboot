@@ -19,7 +19,6 @@ ohmyzsh/ohmyzsh path:lib/theme-and-appearance.zsh
 ohmyzsh/ohmyzsh path:plugins/sudo
 ohmyzsh/ohmyzsh path:plugins/command-not-found
 ohmyzsh/ohmyzsh path:plugins/extract
-ohmyzsh/ohmyzsh path:plugins/z
 
 # ---- Git / tooling ----
 ohmyzsh/ohmyzsh path:plugins/git

@@ -1,11 +1,14 @@
 ---
-- name: Install rustup, llvm, and sccache
+- name: Install Rust toolchain and build tooling
   become: true
   community.general.pacman:
     name:
       - rustup
       - llvm
       - sccache
+      - cargo-nextest
+      - bacon
+      - taplo-cli
     state: present
 
 - name: Check current default Rust toolchain

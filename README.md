@@ -2,25 +2,27 @@
 
 Automated provisioning for **Arch Linux** (Ansible), **macOS** (Bash + Homebrew), and **Windows 11** (PowerShell). Derived from real shell history to capture the exact set of packages, tools, and dotfiles needed for systems programming (C++, Python, Rust) with AI agent support (Claude, Codex).
 
+See the [provisioning review](docs/provisioning-review-2026-11-24.md) for platform differences and verification, and the [tooling opportunities](docs/tooling-opportunities-2026-11-24.md) for project-level pilots.
+
 ## What gets installed
 
 | Role | Description |
 |------|-------------|
 | **base** | System upgrade, `base-devel`, core CLI utilities, lint/format tools (`shellcheck`, `shfmt`, `yamllint`, `ansible-lint`), GitHub/dev productivity tools (`github-cli`, `git-delta`, `just`, `hyperfine`), and network diagnostics (`lsof`, `rsync`, `socat`, `tcpdump`) |
 | **yay** | Builds and installs [yay](https://github.com/Jguer/yay) AUR helper from source |
-| **zsh** | Installs zsh, [antidote](https://getantidote.github.io/) plugin manager, [Powerlevel10k](https://github.com/romkatv/powerlevel10k) prompt, sets zsh as default shell, deploys dotfiles (`.zshrc`, `.zsh_plugins.txt`, `.p10k.zsh`) |
+| **zsh** | Installs zsh, [antidote](https://getantidote.github.io/), and [Powerlevel10k](https://github.com/romkatv/powerlevel10k), configures zoxide navigation, and deploys shell dotfiles |
 | **ssh** | Generates an ed25519 SSH keypair, configures global git `user.name` and `user.email` |
-| **neovim** | Installs Neovim, cleans stale non-git Neovim state when needed, and clones or updates [AstroNvim](https://astronvim.com/) user config to `~/.config/nvim` |
+| **neovim** | Installs Neovim and clones or updates [AstroNvim](https://astronvim.com/). Existing non-Git configurations are preserved by default |
 | **nodejs** | Installs [nvm](https://github.com/nvm-sh/nvm) and Node.js LTS |
-| **python** | Installs [uv](https://github.com/astral-sh/uv), Python 3.12 via `uv python install`, and Python QA/tooling (`ruff`, `pytest`, `mypy`, `pyright`, `black`, `pipx`) |
-| **rust** | Installs `rustup` + `llvm`, sets stable as default toolchain |
-| **cpp** | Installs C/C++ and systems toolchain: `cmake`, `ninja`, `meson`, `gcc`, `clang`, `clang-tools-extra`, `lldb`, `cppcheck`, `bear`, `bpftrace`, coverage tools |
+| **python** | Installs [uv](https://github.com/astral-sh/uv), Python 3.14, and Python tooling including `ruff`, `ty`, `pytest`, `mypy`, and `pyright` |
+| **rust** | Sets up rustup stable with `llvm`, sccache, nextest, Bacon, and Taplo |
+| **cpp** | Installs GCC, Clang (including clangd and clang-tidy), CMake, Ninja, Meson, ccache, mold, LLDB, Cppcheck, Bear, bpftrace, and coverage tools |
 | **embedded** | Optional role for embedded host tooling (`dtc`, `dfu-util`, `openocd`, `probe-rs`, `stlink`, serial tools) and non-root debug-probe access |
 | **uefi** | Optional role for UEFI/EDK2/QEMU tooling (`nasm`, `acpica`, QEMU emulators, `edk2-ovmf`, signing and firmware analysis utilities) |
 | **security_tools** | Optional role for local security/compliance scanners (`gitleaks`, `trivy`, `osv-scanner`, `cargo-audit`, `cargo-deny`, `flawfinder`, `codespell`, `reuse`) |
 | **cli_tools** | Installs `lua`, configures WSL `interop` settings when applicable |
 | **codex** | Installs [OpenAI Codex CLI](https://github.com/openai/codex), configures MCP servers from an allowlist (context7, OpenAI Developer Docs, Microsoft Learn, memory, fetch, sequential-thinking, optional official GitHub/Serena/Playwright), and installs an optimized allowlist of skills for app development, systems work, Python data/ML, review, and workflow discipline |
-| **claude** | Optional role that installs [Claude CLI](https://claude.ai/code), deploys `settings.json` (permissions, model, plugins), configures MCP servers (context7, memory, fetch, sequential-thinking, optional github), and enables key plugin marketplaces/plugins |
+| **claude** | Optional native [Claude Code](https://claude.ai/code) installer, initial user settings, MCP servers, and selected plugins |
 
 ## Prerequisites
 
@@ -33,6 +35,7 @@ sudo pacman -S ansible
 ansible-galaxy collection install -r collections/requirements.yml
 ```
 
+Use ansible-core 2.19 or later. The CI control node runs the 2.21 line.
 The required external collections are version-constrained in
 `collections/requirements.yml`, so the same playbook dependencies can be
 installed on a fresh control node or in CI.
@@ -108,10 +111,12 @@ All tuneable variables live in `group_vars/all.yml`:
 | `git_user_name` | `Your Name` | Global `git user.name` |
 | `astronvim_repo` | `https://github.com/fedorov7/astronvim-config-v4.git` | Neovim config repository |
 | `neovim_force_cleanup` | `false` | Remove Neovim config/data/state/cache before cloning only when explicitly enabled |
-| `neovim_cleanup_stale` | `true` | Remove stale non-git Neovim config/data/state/cache before cloning AstroNvim |
-| `neovim_cleanup_paths` | Neovim XDG config/data/state/cache paths | Directories removed only when cleanup is explicitly forced or stale state is detected |
-| `nvm_version` | `v0.40.4` | nvm installer version |
+| `neovim_cleanup_stale` | `false` | Opt into cleanup when a non-Git config exists |
+| `neovim_cleanup_paths` | Default Neovim config/data/state/cache paths | Directories removed by the optional cleanup |
+| `nvm_version` | `v0.41.0` | nvm installer version |
+| `nvm_update_enabled` | `false` | Reconcile an existing nvm installation with the selected release |
 | `node_version` | `--lts` | Node.js version to install via nvm |
+| `python_version` | `3.14` | Development Python version to install via uv |
 | `workstation_profile_embedded_enabled` | `false` | Include embedded tooling in an untagged full run |
 | `workstation_profile_uefi_enabled` | `false` | Include UEFI tooling in an untagged full run |
 | `workstation_profile_security_tools_enabled` | `false` | Include security scanners in an untagged full run |
@@ -170,7 +175,7 @@ All tuneable variables live in `group_vars/all.yml`:
 Override at runtime:
 
 ```bash
-ansible-playbook site.yml --ask-become-pass -e "nvm_version=v0.40.4 node_version=22"
+ansible-playbook site.yml --ask-become-pass --tags nodejs -e "nvm_update_enabled=true node_version=22"
 ```
 
 The Codex role keeps skills allowlist-driven to avoid accidental growth from
@@ -334,8 +339,9 @@ chmod +x bootstrap.sh
 ```
 
 By default, the bootstrap runs:
-`base,dev_settings,shell,ssh,neovim,nodejs,python,rust,cpp,lua,ml,cli_tools,codex`.
-Optional modules are: `dev_drive`, `wsl`, `sudo`, `claude`.
+`base,shell,ssh,neovim,nodejs,python,rust,cpp,cli_tools,codex`.
+Optional modules include `lua`, `ml`, `embedded`, `uefi`, `security_tools`,
+`claude`, and `cleanup`.
 
 ### Running specific modules
 
@@ -359,17 +365,17 @@ Optional modules are: `dev_drive`, `wsl`, `sudo`, `claude`.
 | **ssh** | ed25519 key generation + opinionated global git defaults (delta + difftastic workflow) |
 | **neovim** | Neovim install and AstroNvim clone/update with optional cleanup |
 | **nodejs** | nvm + Node.js (`lts/*`) |
-| **python** | uv + ruff + Python 3.12 + dev tools (`pyright`, `mypy`, `black`, `pytest`, `tox`, `nox`) |
-| **rust** | rustup stable + components + cargo app-dev tools (`sccache`, `cargo-edit`, `cargo-watch`, `nextest`, `bacon`, `taplo`) |
+| **python** | uv, Python 3.14, Ruff, ty, and development tools including Pyright, mypy, pytest, tox, and nox |
+| **rust** | rustup stable and components, Homebrew binaries for sccache, nextest, Bacon, and Taplo, plus cargo-edit |
 | **cpp** | CMake, Ninja, LLVM, Meson, Cppcheck, Doxygen, Graphviz, ccache, bear, coverage tooling |
 | **lua** | Optional Lua/LuaJIT/Lua LSP + StyLua |
 | **ml** | Optional reusable `uv` ML environment (`~/.virtualenvs/firstboot-ml`) + Jupyter kernel + optional TimesFM runtime |
 | **embedded** | Optional OpenOCD/probe-rs host tooling |
-| **uefi** | Optional NASM/QEMU/firmware tooling |
+| **uefi** | Optional NASM, QEMU, and firmware analysis tooling including the Homebrew Binwalk v3 formula |
 | **security_tools** | Optional gitleaks/trivy/osv-scanner + cargo and uv security/compliance tools |
 | **cli_tools** | delta, hyperfine, just, tokei, lazygit, dust, difftastic, watchexec |
 | **codex** | Codex CLI + allowlist-managed MCP servers + allowlist-managed skill namespaces |
-| **claude** | Optional Claude CLI + settings + MCP + plugin marketplaces/plugins |
+| **claude** | Optional Claude Code via the native Homebrew cask, initial user settings, MCP servers, and selected plugins |
 
 ### macOS configuration
 
@@ -377,10 +383,12 @@ Optional modules are: `dev_drive`, `wsl`, `sudo`, `claude`.
 |-----------|---------|-------------|
 | `--user-email` | detected from `git config --global user.email` | SSH key comment and git identity |
 | `--git-user-name` | detected from `git config --global user.name` | Global `git user.name` |
-| `--astronvim-repo` | detected from `~/.config/nvim` origin | Neovim config repo |
+| `--astronvim-repo` | detected from the existing Neovim config origin | Neovim config repo |
 | `--force-neovim-cleanup` | off | Remove Neovim config/data/state/cache before clone/update |
-| `--preserve-neovim-state` | off | Preserve existing Neovim config/data/state/cache unless stale non-git config blocks cloning |
+| `--preserve-neovim-state` | default behavior | Cancel a preceding cleanup flag |
 | `--modules` | core module set | Comma-separated module selection |
+| `--nvm-update` | off | Reconcile an existing nvm installation with `--nvm-version` (default `v0.41.0`) |
+| `--python-version` | `3.14` | Development Python version to install via uv |
 | `--codex-mcp-allowlist` | context/OpenAI/Microsoft docs/memory defaults | Comma-separated Codex MCP allowlist |
 | `--codex-mcp-default-disabled-servers` | context7/memory/fetch/sequential-thinking | Keep optional MCP configured but disabled on fresh setup |
 | `--codex-mcp-prune-unmanaged` | off | Remove Codex MCP servers outside the allowlist |
@@ -455,13 +463,13 @@ git clone <repo-url> ~\firstboot; cd ~\firstboot\windows
 | **ssh** | OpenSSH agent, ed25519 key, git config with delta and difftastic |
 | **neovim** | Neovim + AstroNvim config |
 | **nodejs** | fnm + Node.js LTS |
-| **python** | uv + ruff + Python 3.12 + dev tools (pyright, mypy, ty, black, pytest, pre-commit, tox, nox, IPython), with the uv tool directory added to user PATH |
+| **python** | uv, Ruff, Python 3.14, and development tools including Pyright, mypy, ty, pytest, tox, and nox. Adds the uv tool directory to the user PATH |
 | **rust** | rustup + stable toolchain + components + app-dev cargo tools (sccache, cargo-edit, nextest, bacon, Taplo) |
 | **cpp** | VS Build Tools check, CMake, Ninja, LLVM, meson, Cppcheck, Doxygen, Graphviz, Ccache, WinDbg, Sysinternals, vcpkg |
 | **lua** | Lua, LuaJIT, Lua Language Server, and StyLua formatter |
 | **ml** | Reusable `uv` Python environment for data/ML packages, JupyterLab, a registered `firstboot-ml` kernel, and optional TimesFM runtime |
 | **embedded** | Optional module for OpenOCD xPack and probe-rs tooling |
-| **uefi** | Optional module for NASM, QEMU, LLVM tools, and binwalk |
+| **uefi** | Optional module for NASM, QEMU, and LLVM. Binwalk v3 is available through WSL using its upstream Linux installation instructions |
 | **security_tools** | Optional module for gitleaks, trivy, osv-scanner, cargo-audit, cargo-deny, flawfinder, codespell, and reuse |
 | **cli_tools** | delta, hyperfine, just, watchexec, tokei, lazygit, dust, difftastic |
 | **codex** | Codex CLI installed in the configured fnm Node.js, allowlist-managed MCP servers, and allowlist-managed skills |
@@ -494,9 +502,10 @@ for observed versions, validation, and selected development-tool recommendations
 | `-UserEmail` | `your-email@example.com` | Git and SSH key comment |
 | `-GitUserName` | `Your Name` | Global `git user.name` |
 | `-NodeVersion` | `lts-latest` | fnm install target |
+| `-PythonVersion` | `3.14` | Development Python version to install via uv |
 | `-AstroNvimRepo` | `https://github.com/fedorov7/astronvim-config-v4.git` | Neovim config repo |
 | `-ForceNeovimCleanup` | `$false` | Remove Neovim config/data/state/cache before cloning AstroNvim |
-| `-PreserveNeovimState` | off | Preserve existing Neovim config/data/state/cache unless stale non-git config blocks cloning |
+| `-PreserveNeovimState` | default behavior | Take precedence over `-ForceNeovimCleanup` |
 | `-WindowsDeveloperModeEnabled` | off | Enable Windows Developer Mode registry settings; long paths and Explorer developer defaults are always configured by `dev_settings` |
 | `-DevDrivePath` | (empty) | Optional Dev Drive volume path to query or trust, for example `D:` |
 | `-DevDriveTrustEnabled` | off | Trust the selected Dev Drive without force-dismounting it; requires `-DevDrivePath` |
@@ -554,18 +563,22 @@ for observed versions, validation, and selected development-tool recommendations
 | `-MlEnvironmentPath` | `~\.virtualenvs\firstboot-ml` | Reusable ML virtual environment path |
 | `-MlPythonPackages` | NumPy/pandas/sklearn/Jupyter defaults | Comma-separated ML package allowlist installed with `uv pip` |
 | `-MlTimesFmEnabled` | off | Install TimesFM runtime into the ML virtual environment |
-| `-MlTimesFmBackend` | `torch-cpu` | TimesFM backend: `torch-cpu`, `torch-cuda121`, `torch-default`, or `flax` |
+| `-MlTimesFmBackend` | `torch-cpu` | TimesFM backend: `torch-cpu`, `torch-auto`, `torch-cuda121`, `torch-default`, or `flax` |
 
-## Idempotency
+## Re-running provisioning
 
-The playbook is designed to be safe to re-run at any time, with role-specific
-exceptions documented below.
+Arch's `base` role performs a full system upgrade. Homebrew and WinGet steps
+install missing packages. Upgrade installed packages selectively with
+`brew upgrade <formula-or-cask>` or `winget upgrade --id <package-id> --exact`.
+Use the selected runtime manager for installed Node.js or Python versions.
 
-**Linux:** Package installs use `state: present`, key generation checks for existing keys, yay/nvm/claude installs use `creates` guards, and dotfile copies create backups before overwriting. The Neovim role removes configured XDG paths only when cleanup is explicitly forced or stale non-git config blocks cloning AstroNvim.
+Development Python and the ML environment have separate version settings.
+The ML environment defaults to Python 3.12 for its wheel ecosystem. Use a new
+environment path when changing its interpreter or testing a different PyTorch backend.
 
-**macOS:** Homebrew installs are guarded with `brew list`, ssh/git configuration only updates when values differ, and dotfile/settings deployments create timestamped backups before overwriting. Neovim config/data/state/cache cleanup runs only with `--force-neovim-cleanup` or when stale non-git config blocks cloning.
-
-**Windows:** Each action is guarded (`winget list`, `Get-Command`, `Test-Path`, `Get-Module -ListAvailable`). Profile and settings deployments create timestamped backups. Neovim config/data/state/cache cleanup runs only with `-ForceNeovimCleanup` or when stale non-git config blocks cloning.
+Neovim keeps existing non-Git configuration and state by default. Choose the
+cleanup option when intentionally replacing it. Dotfile deployments back up
+changed files on macOS, and Claude settings are seeded only on first setup.
 
 ## License
 

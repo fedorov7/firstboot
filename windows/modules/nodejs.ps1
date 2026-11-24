@@ -11,7 +11,9 @@ Initialize-Fnm
 if (Test-CommandExists fnm) {
     Write-Step "Ensuring Node.js $NodeVersion via fnm..."
     fnm install $NodeVersion
+    if ($LASTEXITCODE -ne 0) { throw "fnm install $NodeVersion returned exit code $LASTEXITCODE" }
     fnm default $NodeVersion
+    if ($LASTEXITCODE -ne 0) { throw "fnm default $NodeVersion returned exit code $LASTEXITCODE" }
     Write-Ok "Node.js $NodeVersion installed and set as default"
 
     # Re-initialize to pick up the installed version

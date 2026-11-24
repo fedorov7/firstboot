@@ -8,7 +8,6 @@
       - meson
       - gcc
       - clang
-      - clang-tools-extra
       - ccache
       - mold
       - lldb

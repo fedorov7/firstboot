@@ -2,19 +2,15 @@ write_step "Setting up Python via uv..."
 
 install_brew_formula uv
 install_brew_formula ruff
+install_brew_formula ty
 
 if ! command_exists uv; then
   write_warn "uv not found in PATH after install. Restart shell and re-run."
   return
 fi
 
-if ! uv python list --installed 2>/dev/null | grep -q '3\.12'; then
-  write_step "Installing Python 3.12 via uv..."
-  uv python install 3.12
-  write_ok "Python 3.12 installed"
-else
-  write_skip "Python 3.12 already installed"
-fi
+write_step "Ensuring Python $PYTHON_VERSION via uv..."
+uv python install "$PYTHON_VERSION"
 
 uv_tools=(
   pyright

@@ -14,6 +14,8 @@
     Name for git config.
 .PARAMETER NodeVersion
     Node.js version for fnm (default: lts-latest).
+.PARAMETER PythonVersion
+    Development Python version to install with uv (default: 3.14).
 .PARAMETER AstroNvimRepo
     Git URL for Neovim config.
 .PARAMETER GithubToken
@@ -21,7 +23,7 @@
 .PARAMETER ForceNeovimCleanup
     Remove Neovim config/data/state/cache before cloning AstroNvim. Disabled by default.
 .PARAMETER PreserveNeovimState
-    Preserve existing Neovim config/data/state/cache unless stale non-git config blocks cloning.
+    Preserve existing Neovim config/data/state/cache even when cleanup was requested.
 .PARAMETER WindowsDeveloperModeEnabled
     Enable Windows Developer Mode registry settings. Disabled by default.
 .PARAMETER DevDrivePath
@@ -140,6 +142,7 @@ param(
     [string]$UserEmail = "your-email@example.com",
     [string]$GitUserName = "Your Name",
     [string]$NodeVersion = "lts-latest",
+    [string]$PythonVersion = "3.14",
     [string]$AstroNvimRepo = "https://github.com/fedorov7/astronvim-config-v4.git",
     [string]$GithubToken = "",
     [bool]$ForceNeovimCleanup = $false,
@@ -388,6 +391,9 @@ $AllModules = @(
     'cli_tools'
     'codex'
     'claude'
+    'embedded'
+    'uefi'
+    'security_tools'
 )
 
 if ([string]::IsNullOrWhiteSpace($Modules)) {
@@ -407,7 +413,12 @@ if ([string]::IsNullOrWhiteSpace($Modules)) {
         'codex'
     )
 } else {
-    $SelectedModules = $Modules -split ',' | ForEach-Object { $_.Trim() }
+    $SelectedModules = @(ConvertTo-NameList $Modules)
+}
+
+$unknownModules = @($SelectedModules | Where-Object { $_ -notin $AllModules })
+if ($SelectedModules.Count -eq 0 -or $unknownModules.Count -gt 0) {
+    throw "Select known modules. Unknown: $($unknownModules -join ', '). Available: $($AllModules -join ', ')."
 }
 
 Assert-AdministratorForSelectedModules -SelectedModules $SelectedModules

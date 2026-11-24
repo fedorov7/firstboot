@@ -8,14 +8,9 @@ uefi_formulas=(
   dosfstools
   acpica
   bloaty
+  binwalk
 )
 
 for formula in "${uefi_formulas[@]}"; do
   install_brew_formula_optional "$formula"
 done
-
-if command_exists uv; then
-  install_uv_tool binwalk
-else
-  write_warn "uv is not available. Run python module first to install binwalk."
-fi

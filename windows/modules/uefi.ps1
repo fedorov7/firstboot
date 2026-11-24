@@ -10,4 +10,4 @@ foreach ($pkg in $uefiPackages) {
     Install-WingetPackage -Id $pkg.Id -Name $pkg.Name
 }
 
-Install-UvTool -Command 'binwalk' -Package 'binwalk'
+Write-Skip 'For Binwalk v3 on Windows, follow its Linux installation docs inside WSL.'

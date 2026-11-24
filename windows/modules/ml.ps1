@@ -60,6 +60,9 @@ if ($MlTimesFmEnabled) {
             }
             uv pip install --python $mlPython 'timesfm[torch]'
         }
+        'torch-auto' {
+            uv pip install --python $mlPython --torch-backend=auto 'timesfm[torch]'
+        }
         'torch-default' {
             uv pip install --python $mlPython 'timesfm[torch]'
         }
@@ -67,7 +70,7 @@ if ($MlTimesFmEnabled) {
             uv pip install --python $mlPython 'timesfm[flax]'
         }
         default {
-            throw "Unsupported MlTimesFmBackend '$MlTimesFmBackend'. Use torch-cpu, torch-cuda121, torch-default, or flax."
+            throw "Unsupported MlTimesFmBackend '$MlTimesFmBackend'. Use torch-cpu, torch-auto, torch-cuda121, torch-default, or flax."
         }
     }
     if ($LASTEXITCODE -ne 0) {

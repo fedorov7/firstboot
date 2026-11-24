@@ -46,6 +46,7 @@
       # Search and navigation
       - ripgrep
       - fd
+      - zoxide
       - tree
       - bat
       # Data processing

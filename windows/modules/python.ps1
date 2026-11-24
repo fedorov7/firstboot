@@ -6,14 +6,10 @@ Install-WingetPackage -Id 'astral-sh.ruff' -Name 'ruff'
 Refresh-Path
 
 if (Test-CommandExists uv) {
-    # Install Python 3.12
-    $pyVersions = uv python list --installed 2>&1
-    if ($pyVersions -notmatch '3\.12') {
-        Write-Step "Installing Python 3.12 via uv..."
-        uv python install 3.12
-        Write-Ok "Python 3.12 installed"
-    } else {
-        Write-Skip "Python 3.12 already installed"
+    Write-Step "Ensuring Python $PythonVersion via uv..."
+    uv python install $PythonVersion
+    if ($LASTEXITCODE -ne 0) {
+        throw "uv python install $PythonVersion returned exit code $LASTEXITCODE"
     }
 
     # Install global tools
@@ -23,6 +19,7 @@ if (Test-CommandExists uv) {
         if (-not (Test-CommandExists $tool)) {
             Write-Step "Installing $tool via uv tool..."
             uv tool install $tool
+            if ($LASTEXITCODE -ne 0) { throw "uv tool install $tool returned exit code $LASTEXITCODE" }
             Write-Ok "$tool installed"
         } else {
             Write-Skip "$tool already available"

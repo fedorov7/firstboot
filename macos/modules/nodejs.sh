@@ -1,8 +1,19 @@
 write_step "Setting up Node.js via nvm..."
 
-if [[ ! -s "$HOME/.nvm/nvm.sh" ]]; then
+installed_nvm_version=""
+if [[ "$NVM_UPDATE_ENABLED" == 1 && -s "$HOME/.nvm/nvm.sh" ]]; then
+  installed_nvm_version="$(
+    # shellcheck source=/dev/null
+    . "$HOME/.nvm/nvm.sh" --no-use
+    nvm --version
+  )"
+fi
+
+if [[ ! -s "$HOME/.nvm/nvm.sh" ]] ||
+   [[ "$NVM_UPDATE_ENABLED" == 1 && "$installed_nvm_version" != "${NVM_VERSION#v}" ]]; then
   write_step "Installing nvm $NVM_VERSION..."
-  PROFILE=/dev/null NVM_DIR="$HOME/.nvm" bash -c "$(curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_VERSION}/install.sh")"
+  curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_VERSION}/install.sh" |
+    PROFILE=/dev/null NVM_DIR="$HOME/.nvm" bash
   write_ok "nvm installed"
 else
   write_skip "nvm already installed"

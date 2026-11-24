@@ -15,6 +15,10 @@ if command -v locale >/dev/null 2>&1; then
   unset _locale_charmap
 fi
 
+# User-installed CLIs from uv, Claude Code, and rustup.
+typeset -U path
+path=($path "$HOME/.local/bin" "${CARGO_HOME:-$HOME/.cargo}/bin")
+
 ## ---- Completion system must be up BEFORE plugins (compdef) ----
 autoload -Uz compinit bashcompinit
 
@@ -63,4 +67,8 @@ export NVM_DIR="$HOME/.nvm"
 # Project-local environment loading.
 if command -v direnv >/dev/null 2>&1; then
   eval "$(direnv hook zsh)"
+fi
+
+if command -v zoxide >/dev/null 2>&1; then
+  eval "$(zoxide init zsh)"
 fi

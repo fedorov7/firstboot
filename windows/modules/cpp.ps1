@@ -32,13 +32,20 @@ $vcpkgRoot = Join-Path $env:USERPROFILE 'vcpkg'
 if (-not (Test-Path (Join-Path $vcpkgRoot '.git'))) {
     Write-Step "Cloning vcpkg..."
     git clone https://github.com/microsoft/vcpkg.git $vcpkgRoot
-    & (Join-Path $vcpkgRoot 'bootstrap-vcpkg.bat') -disableMetrics
-    Write-Ok "vcpkg cloned and bootstrapped at $vcpkgRoot"
+    if ($LASTEXITCODE -ne 0) { throw "vcpkg clone failed with exit code $LASTEXITCODE" }
 } else {
-    Write-Step "Updating vcpkg..."
+    Write-Step "Updating vcpkg ports..."
     git -C $vcpkgRoot pull --ff-only
-    Write-Ok "vcpkg updated"
+    if ($LASTEXITCODE -ne 0) { throw "vcpkg update failed with exit code $LASTEXITCODE" }
 }
+
+# A prior clone or update can succeed even if the bootstrap step failed.
+if (-not (Test-Path (Join-Path $vcpkgRoot 'vcpkg.exe'))) {
+    Write-Step "Bootstrapping vcpkg..."
+    & (Join-Path $vcpkgRoot 'bootstrap-vcpkg.bat') -disableMetrics
+    if ($LASTEXITCODE -ne 0) { throw "vcpkg bootstrap failed with exit code $LASTEXITCODE" }
+}
+Write-Ok "vcpkg available at $vcpkgRoot"
 
 # Set VCPKG_ROOT if not set
 if (-not $env:VCPKG_ROOT) {
