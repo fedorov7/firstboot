@@ -3,14 +3,14 @@
 write_step "Setting up Claude CLI..."
 
 load_nvm
-if ! command_exists npm; then
-  write_warn "npm not available. Run nodejs module first."
-  return
-fi
-
 if ! command_exists claude; then
   write_step "Installing Claude CLI..."
-  npm install -g @anthropic-ai/claude-code
+  brew install --cask claude-code
+  refresh_path
+  if ! command_exists claude; then
+    write_warn "Claude CLI not found after installation."
+    return 1
+  fi
   write_ok "Claude CLI installed"
 else
   write_skip "Claude CLI already installed"
@@ -21,10 +21,17 @@ mkdir -p "$claude_dir"
 
 settings_source="$REPO_ROOT/roles/claude/files/settings.json"
 settings_dest="$claude_dir/settings.json"
-if [[ -f "$settings_source" ]]; then
+if [[ -e "$settings_dest" || -L "$settings_dest" ]]; then
+  write_skip "Existing Claude settings preserved"
+elif [[ -f "$settings_source" ]]; then
   deploy_file "$settings_source" "$settings_dest"
 else
   write_warn "settings.json source not found at $settings_source"
+fi
+
+if ! command_exists npx; then
+  write_warn "Claude CLI and settings are ready. Run the nodejs module before configuring Claude MCP servers."
+  return
 fi
 
 claude_json="$HOME/.claude.json"
@@ -71,14 +78,6 @@ add_claude_mcp_if_missing() {
   write_ok "MCP $name added"
 }
 
-remove_claude_mcp_if_present() {
-  local name="$1"
-  if test_claude_mcp_configured "$name"; then
-    claude mcp remove --scope user "$name"
-    write_ok "Removed obsolete MCP: $name"
-  fi
-}
-
 add_claude_mcp_if_missing context7 claude mcp add --scope user context7 -- npx -y @upstash/context7-mcp
 
 memory_dir="$HOME/.local/share/claude"
@@ -87,7 +86,7 @@ memory_file="$memory_dir/memory.jsonl"
 add_claude_mcp_if_missing memory claude mcp add --scope user memory -e "MEMORY_FILE_PATH=$memory_file" -- npx -y @modelcontextprotocol/server-memory
 
 if command_exists uvx; then
-  add_claude_mcp_if_missing fetch claude mcp add --scope user fetch -- uvx mcp-server-fetch
+  add_claude_mcp_if_missing fetch claude mcp add --scope user fetch -- uvx --with 'mcp<2' mcp-server-fetch
 else
   write_warn "uvx not available. Run python module first to enable fetch MCP."
 fi
@@ -105,22 +104,17 @@ fi
 
 if [[ -n "${GITHUB_PERSONAL_ACCESS_TOKEN:-}" ]]; then
   add_claude_mcp_if_missing github claude mcp add-json --scope user github \
-    '{"type":"stdio","command":"npx","args":["-y","@modelcontextprotocol/server-github"],"env":{"GITHUB_PERSONAL_ACCESS_TOKEN":"${GITHUB_PERSONAL_ACCESS_TOKEN}"}}'
+    '{"type":"http","url":"https://api.githubcopilot.com/mcp/","headers":{"Authorization":"Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}"}}'
 elif ! test_claude_mcp_configured github; then
   write_warn "Set GITHUB_PERSONAL_ACCESS_TOKEN before running Claude setup to enable GitHub MCP without storing a PAT."
 fi
 
-remove_claude_mcp_if_present sentry
-remove_claude_mcp_if_present playwright
-
 marketplace_names=(
   claude-plugins-official
-  superpowers-dev
   fullstack-dev-skills
 )
 marketplace_sources=(
   anthropics/claude-plugins-official
-  https://github.com/obra/superpowers
   https://github.com/Jeffallan/claude-skills
 )
 
@@ -139,23 +133,16 @@ done
 
 plugins=(
   superpowers@claude-plugins-official
-  context-engineering-fundamentals@context-engineering-marketplace
-  agent-architecture@context-engineering-marketplace
-  agent-evaluation@context-engineering-marketplace
-  agent-development@context-engineering-marketplace
-  cognitive-architecture@context-engineering-marketplace
   fullstack-dev-skills@fullstack-dev-skills
   clangd-lsp@claude-plugins-official
   pyright-lsp@claude-plugins-official
 )
 
+installed_plugins="$(claude plugin list)"
 for plugin in "${plugins[@]}"; do
-  output="$(claude plugin enable "$plugin" 2>&1 || true)"
-  if [[ "$output" == *"already enabled"* ]]; then
-    write_skip "Plugin $plugin already enabled"
-  elif [[ "$output" == *"enabled"* ]]; then
-    write_ok "Plugin $plugin enabled"
+  if [[ "$installed_plugins" == *"$plugin"* ]]; then
+    write_skip "Plugin $plugin already installed"
   else
-    write_warn "Failed to enable plugin $plugin: $output"
+    claude plugin install "$plugin" --scope user
   fi
 done

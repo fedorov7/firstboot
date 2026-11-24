@@ -82,7 +82,7 @@ if ('memory' -notin $mcpServers) {
 
 # fetch
 if ((Test-CommandExists uvx) -and ('fetch' -notin $mcpServers)) {
-    claude mcp add --scope user fetch -- uvx mcp-server-fetch
+    claude mcp add --scope user fetch -- uvx --with 'mcp<2' mcp-server-fetch
     Write-Ok "MCP fetch added"
 } elseif ('fetch' -in $mcpServers) { Write-Skip "MCP fetch already configured" }
 
@@ -105,24 +105,15 @@ if ($githubMcpInlineToken) {
 }
 
 if ($env:GITHUB_PERSONAL_ACCESS_TOKEN -and ('github' -notin $mcpServers)) {
-    $githubMcpJson = '{"type":"stdio","command":"npx","args":["-y","@modelcontextprotocol/server-github"],"env":{"GITHUB_PERSONAL_ACCESS_TOKEN":"${GITHUB_PERSONAL_ACCESS_TOKEN}"}}'
+    $githubMcpJson = '{"type":"http","url":"https://api.githubcopilot.com/mcp/","headers":{"Authorization":"Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}"}}'
     claude mcp add-json --scope user github $githubMcpJson
     Write-Ok "MCP github added"
 } elseif ('github' -in $mcpServers) { Write-Skip "MCP github already configured" }
 else { Write-Warn "Set GITHUB_PERSONAL_ACCESS_TOKEN before running Claude setup to enable GitHub MCP without storing a PAT." }
 
-# Remove obsolete MCPs
-foreach ($obsolete in @('sentry', 'playwright')) {
-    if ($obsolete -in $mcpServers) {
-        claude mcp remove --scope user $obsolete
-        Write-Ok "Removed obsolete MCP: $obsolete"
-    }
-}
-
 # ── Plugin Marketplaces ──
 $marketplaces = @(
     @{ Name = 'claude-plugins-official'; Source = 'anthropics/claude-plugins-official' }
-    @{ Name = 'superpowers-dev';         Source = 'https://github.com/obra/superpowers' }
     @{ Name = 'fullstack-dev-skills';    Source = 'https://github.com/Jeffallan/claude-skills' }
 )
 
@@ -131,32 +122,28 @@ foreach ($mp in $marketplaces) {
     if (-not (Test-Path $mpDir)) {
         Write-Step "Adding marketplace: $($mp.Name)..."
         claude plugin marketplace add $mp.Source
+        if ($LASTEXITCODE -ne 0) { throw "Failed to add Claude marketplace $($mp.Name)" }
         Write-Ok "Marketplace $($mp.Name) added"
     } else {
         Write-Skip "Marketplace $($mp.Name) already installed"
     }
 }
 
-# ── Enable Plugins ──
+# ── Install missing plugins ──
 $plugins = @(
     'superpowers@claude-plugins-official'
-    'context-engineering-fundamentals@context-engineering-marketplace'
-    'agent-architecture@context-engineering-marketplace'
-    'agent-evaluation@context-engineering-marketplace'
-    'agent-development@context-engineering-marketplace'
-    'cognitive-architecture@context-engineering-marketplace'
     'fullstack-dev-skills@fullstack-dev-skills'
     'clangd-lsp@claude-plugins-official'
     'pyright-lsp@claude-plugins-official'
 )
 
+$installedPlugins = claude plugin list | Out-String
+if ($LASTEXITCODE -ne 0) { throw 'Failed to list installed Claude plugins' }
 foreach ($plugin in $plugins) {
-    $result = claude plugin enable $plugin 2>&1
-    if ($LASTEXITCODE -eq 0) {
-        Write-Ok "Plugin $plugin enabled"
-    } elseif ($result -match 'already enabled') {
-        Write-Skip "Plugin $plugin already enabled"
+    if ($installedPlugins.Contains($plugin)) {
+        Write-Skip "Plugin $plugin already installed"
     } else {
-        Write-Warn "Failed to enable plugin $plugin : $result"
+        claude plugin install $plugin --scope user
+        if ($LASTEXITCODE -ne 0) { throw "Failed to install Claude plugin $plugin" }
     }
 }
