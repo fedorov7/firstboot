@@ -97,7 +97,7 @@
 .PARAMETER CodexPruneDisabledOptionalMcp
     Remove optional Codex MCP servers managed by this script when their enable switch is off.
 .PARAMETER CodexProfilesEnabled
-    Install lean, deep, and firstboot-dev Codex CLI profiles. Enabled by default.
+    Install routine, lean, deep, and firstboot-dev Codex CLI profiles. Enabled by default.
 .PARAMETER CodexLeanProfileModel
     Model used by the lean Codex profile and fast exploration agents.
 .PARAMETER CodexLeanProfileReasoningEffort
@@ -188,7 +188,7 @@ param(
     [bool]$CodexPruneDisabledOptionalMcp = $true,
     [bool]$CodexProfilesEnabled = $true,
     [string]$CodexLeanProfileModel = "gpt-6-luna",
-    [string]$CodexLeanProfileReasoningEffort = "high",
+    [string]$CodexLeanProfileReasoningEffort = "medium",
     [string]$CodexLeanProfileVerbosity = "low",
     [string]$CodexDeepProfileModel = "gpt-6.2-sol",
     [string]$CodexDeepProfileReasoningEffort = "high",

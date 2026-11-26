@@ -703,6 +703,7 @@ function Set-CodexProfileFiles {
     if (-not $CodexProfilesEnabled) {
         Remove-CodexManagedFileIfPresent -Path (Join-Path $codexDir 'lean.config.toml') -Description 'Codex lean profile'
         Remove-CodexManagedFileIfPresent -Path (Join-Path $codexDir 'deep.config.toml') -Description 'Codex deep profile'
+        Remove-CodexManagedFileIfPresent -Path (Join-Path $codexDir 'routine.config.toml') -Description 'Codex routine profile'
         Remove-CodexManagedFileIfPresent -Path (Join-Path $codexDir 'firstboot-dev.config.toml') -Description 'Codex development presets profile'
         return
     }
@@ -724,6 +725,13 @@ model_verbosity = "$CodexDeepProfileVerbosity"
 
     Set-CodexManagedFile -Path (Join-Path $codexDir 'lean.config.toml') -Content $leanProfile -Description 'Codex lean profile'
     Set-CodexManagedFile -Path (Join-Path $codexDir 'deep.config.toml') -Content $deepProfile -Description 'Codex deep profile'
+    $routineProfile = @"
+# Managed by firstboot. Use with: codex --profile routine
+model = "$CodexModel"
+model_reasoning_effort = "medium"
+model_verbosity = "low"
+"@
+    Set-CodexManagedFile -Path (Join-Path $codexDir 'routine.config.toml') -Content $routineProfile -Description 'Codex routine profile'
     $presetsProfile = Get-Content -LiteralPath (Join-Path $script:RepoRoot 'codex/firstboot-dev.config.toml') -Raw
     Set-CodexManagedFile -Path (Join-Path $codexDir 'firstboot-dev.config.toml') -Content $presetsProfile -Description 'Codex development presets profile'
 }

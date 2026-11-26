@@ -31,13 +31,16 @@ max_concurrent_threads_per_session = 3
 enabled = true
 default_tools_approval_mode = "auto"
 '@
-    $legacy = $original.Replace('[windows]', "[windows]`nsandbox_private_desktop = true")
-    Set-Content $script:ConfigToml $legacy -NoNewline
     $script:CodexExplicitParameters = @{}
-    Set-CodexUserDefaults
-    if ((Get-Content $script:ConfigToml -Raw) -cne $original) { throw 'Rerun changed existing user preferences' }
-    Set-CodexUserDefaults
-    if ((Get-Content $script:ConfigToml -Raw) -cne $original) { throw 'Migration is not idempotent' }
+    foreach ($newline in @("`n", "`r`n")) {
+        $original = ($original -replace '\r?\n', $newline)
+        $legacy = $original.Replace('[windows]', "[windows]${newline}sandbox_private_desktop = true")
+        Set-Content $script:ConfigToml $legacy -NoNewline
+        Set-CodexUserDefaults
+        if ((Get-Content $script:ConfigToml -Raw) -cne $original) { throw 'Rerun changed existing user preferences' }
+        Set-CodexUserDefaults
+        if ((Get-Content $script:ConfigToml -Raw) -cne $original) { throw 'Migration is not idempotent' }
+    }
 
     $script:CodexDefaultRules = Join-Path $temp 'default.rules'
     $rules = 'prefix_rule(pattern = ["custom-tool"], decision = "allow")'
@@ -78,10 +81,14 @@ default_tools_approval_mode = "auto"
     $CodexDeepProfileReasoningEffort = 'high'
     $CodexDeepProfileVerbosity = 'medium'
     Set-CodexProfileFiles
-    foreach ($name in 'lean', 'deep') {
+    foreach ($name in 'lean', 'deep', 'routine') {
         $profile = Get-Content (Join-Path $temp "$name.config.toml") -Raw
         if ($profile -match 'sandbox|approval|apps\.|mcp_servers|web_search|service_tier') { throw "$name profile overrides user autonomy or tools" }
         if (-not (Test-CodexConfigContent $profile)) { throw "$name profile is invalid TOML" }
+    }
+    $routine = Get-Content (Join-Path $temp 'routine.config.toml') -Raw
+    if ($routine -notmatch 'model_reasoning_effort = "medium"' -or $routine -notmatch 'model = "gpt-6.1-sol"') {
+        throw 'Routine profile must use the configured model with medium reasoning'
     }
     $presetsPath = Join-Path $temp 'firstboot-dev.config.toml'
     $sourcePresets = Join-Path $repoRoot 'codex/firstboot-dev.config.toml'
@@ -92,6 +99,7 @@ default_tools_approval_mode = "auto"
     $CodexProfilesEnabled = $false
     Set-CodexProfileFiles
     if (Test-Path -LiteralPath $presetsPath) { throw 'Disabled profiles left the presets file installed' }
+    if (Test-Path -LiteralPath (Join-Path $temp 'routine.config.toml')) { throw 'Disabled profiles left the routine profile installed' }
 
     $bootstrapAst = [System.Management.Automation.Language.Parser]::ParseFile(
         (Join-Path $repoRoot 'windows/bootstrap.ps1'), [ref]$tokens, [ref]$errors)

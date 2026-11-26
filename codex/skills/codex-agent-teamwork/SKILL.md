@@ -97,6 +97,14 @@ Wait for all spawned agents before making integration decisions. Verify importan
 
 ## Budget Guardrails
 
-Prefer `gpt-5.6-terra` agents for exploration, docs, and testing summaries. Use deep/high reasoning only for review, architecture, security, or ambiguous root-cause work.
+Use the configured explorer, docs, and tester roles for bounded evidence gathering; do not override their models from a hard-coded model name in this skill. Use the configured deep roles for review, architecture, security, causal/statistical validity, or ambiguous root-cause work.
 
 Skip delegation when setup time, token cost, or approval overhead is likely higher than doing the work directly.
+
+Give a fresh reviewer the task, relevant paths and constraints, and the diff or evidence references; avoid inheriting a long investigation when a self-contained brief is sufficient. Reuse a specialist for follow-ups on the same question.
+
+Check file sizes and headings before reading research histories, large AGENTS.md files, datasets, or logs. Search by task and read bounded ranges; keep full logs in artifacts and return exit codes plus the relevant failure excerpt. Narrow a truncated query before drawing conclusions from it.
+
+Keep durable repository instructions separate from chronological run journals. Save a short handoff with the current objective, verified evidence, unresolved questions, and exact next step when changing work stages. Retain the same thread while observing an active job; check its original process/session instead of launching another job on a polling timeout.
+
+Preserve required validation gates. Stop after the scoped checks pass; add another review, benchmark, or test run only for a new change, failure, or unresolved risk. Do not claim a percentage cost reduction without comparable measured tasks and outcomes.

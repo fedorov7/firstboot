@@ -10,7 +10,7 @@ $macosCodexSource = Get-Content -LiteralPath (Join-Path $repoRoot 'macos\modules
 foreach ($expected in @(
     '[bool]$CodexProfilesEnabled = $true',
     '[string]$CodexLeanProfileModel = "gpt-6-luna"',
-    '[string]$CodexLeanProfileReasoningEffort = "high"',
+    '[string]$CodexLeanProfileReasoningEffort = "medium"',
     '[string]$CodexLeanProfileVerbosity = "low"',
     '[string]$CodexDeepProfileModel = "gpt-6.2-sol"',
     '[string]$CodexDeepProfileReasoningEffort = "high"',
