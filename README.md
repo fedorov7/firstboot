@@ -235,6 +235,13 @@ codex -m gpt-6.2-astra         # demanding tasks, if available for your account
 codex --profile firstboot-dev  # open /presets in the terminal UI
 ```
 
+Windows also provisions `codex --profile routine`: the configured base model
+with medium reasoning and concise output. Use it for bounded implementation;
+use `deep` for causal/statistical validity, cross-module investigation, and
+final admission review. Profiles inherit existing permissions and MCP state.
+See the [November 26 Codex review](docs/codex/configuration-review-2026-11-26.md)
+for the algotrader context audit and usage workflow.
+
 Use Codex CLI 0.171.0 or later for the updated model catalog. Linux also
 provides `codex --profile astra`. Fresh configurations use Sol with medium
 reasoning, and the managed model profiles inherit permissions, MCP, search,
@@ -544,9 +551,9 @@ for observed versions, validation, and selected development-tool recommendations
 | `-CodexSerenaMcpApprovalMode` | `writes` | Let Serena read/navigation tools run while prompting for writes |
 | `-CodexPlaywrightMcpApprovalMode` | `prompt` | Keep browser automation MCP tools interactive |
 | `-CodexPruneDisabledOptionalMcp` | `$true` | Remove managed optional MCP servers when their enable flag is off |
-| `-CodexProfilesEnabled` | `$true` | Install the `lean`, `deep`, and `firstboot-dev` CLI profiles |
+| `-CodexProfilesEnabled` | `$true` | Install the `routine`, `lean`, `deep`, and `firstboot-dev` CLI profiles |
 | `-CodexLeanProfileModel` | `gpt-6-luna` | Faster model for token-conscious Codex work |
-| `-CodexLeanProfileReasoningEffort` | `high` | High reasoning for the lean profile and docs/explorer agents |
+| `-CodexLeanProfileReasoningEffort` | `medium` | Medium reasoning for bounded exploration, docs, and test execution |
 | `-CodexLeanProfileVerbosity` | `low` | Concise output for the lean profile |
 | `-CodexDeepProfileModel` | `gpt-6.2-sol` | Model for high-reasoning work |
 | `-CodexDeepProfileReasoningEffort` | `high` | High reasoning reserved for explicit deep work |
