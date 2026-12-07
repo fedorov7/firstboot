@@ -108,3 +108,5 @@ Check file sizes and headings before reading research histories, large AGENTS.md
 Keep durable repository instructions separate from chronological run journals. Save a short handoff with the current objective, verified evidence, unresolved questions, and exact next step when changing work stages. Retain the same thread while observing an active job; check its original process/session instead of launching another job on a polling timeout.
 
 Preserve required validation gates. Stop after the scoped checks pass; add another review, benchmark, or test run only for a new change, failure, or unresolved risk. Do not claim a percentage cost reduction without comparable measured tasks and outcomes.
+
+For a persistent Goal, finish one evidence-backed stage per continuation and keep a short handoff with objective, verified artifacts, pending approvals, original job identifiers, and the next check. While waiting for a job or external event, reuse the existing observation and avoid repeating unchanged audits. A continuation is not authorization for a new experiment, trade, or budget. Never reset a Goal's counters or impose a hard budget without the user's chosen limit.

@@ -119,6 +119,24 @@ default_tools_approval_mode = "auto"
         $fresh -notmatch 'approval_policy = "on-request"' -or $fresh -notmatch 'sandbox_mode = "workspace-write"') {
         throw 'Fresh installation defaults are invalid'
     }
+    if ($fresh -notmatch '(?m)^model_post_turn_compact_threshold_percent = 80\r?$') {
+        throw 'Fresh config must enable turn-end compaction at 80 percent'
+    }
+    $script:CodexExplicitParameters = @{ CodexPostTurnCompactThresholdPercent = 0 }
+    $CodexPostTurnCompactThresholdPercent = 0
+    Set-CodexUserDefaults
+    $disabledCompaction = Get-Content $script:ConfigToml -Raw
+    if ($disabledCompaction -cne $fresh.Replace('model_post_turn_compact_threshold_percent = 80', 'model_post_turn_compact_threshold_percent = 0')) {
+        throw 'Explicit compaction override must preserve all other settings'
+    }
+    $script:CodexExplicitParameters = @{}
+    $CodexPostTurnCompactThresholdPercent = 80
+    foreach ($existingThreshold in @(0, 62)) {
+        $custom = $disabledCompaction.Replace('model_post_turn_compact_threshold_percent = 0', "model_post_turn_compact_threshold_percent = $existingThreshold")
+        Set-Content $script:ConfigToml $custom -NoNewline
+        Set-CodexUserDefaults
+        if ((Get-Content $script:ConfigToml -Raw) -cne $custom) { throw 'Rerun changed an existing compaction threshold' }
+    }
     Write-Host 'Codex local preference preservation tests passed'
 } finally {
     # Only this test's uniquely named temporary directory is removed.

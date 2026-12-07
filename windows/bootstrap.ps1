@@ -74,6 +74,9 @@
     Codex reasoning effort (default: medium).
 .PARAMETER CodexModelVerbosity
     Codex response verbosity (default: low).
+.PARAMETER CodexPostTurnCompactThresholdPercent
+    Compact after a final response at this percent of usable context (default: 80).
+    Existing config is preserved unless explicitly supplied. Zero disables this trigger.
 .PARAMETER CodexServiceTier
     Codex service tier (default: default).
 .PARAMETER CodexAppsDefaultToolsApprovalMode
@@ -176,6 +179,7 @@ param(
     [string]$CodexModel = "gpt-6.2-sol",
     [string]$CodexModelReasoningEffort = "medium",
     [string]$CodexModelVerbosity = "low",
+    [ValidateRange(0, 100)][int]$CodexPostTurnCompactThresholdPercent = 80,
     [string]$CodexServiceTier = "default",
     [string]$CodexAppsDefaultToolsApprovalMode = "writes",
     [bool]$CodexAppsDestructiveEnabled = $false,

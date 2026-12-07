@@ -242,6 +242,12 @@ final admission review. Profiles inherit existing permissions and MCP state.
 See the [November 26 Codex review](docs/codex/configuration-review-2026-11-26.md)
 for the algotrader context audit and usage workflow.
 
+For persistent Goals, see the [December 7 usage review](docs/codex/goal-usage-review-2026-12-07.md).
+New Windows configurations compact after a final response at 80% of usable
+context. Existing users keep their current setting unless
+`-CodexPostTurnCompactThresholdPercent` is supplied explicitly. This setting
+does not limit a Goal's budget or change its model, permissions, or objective.
+
 Use Codex CLI 0.171.0 or later for the updated model catalog. Linux also
 provides `codex --profile astra`. Fresh configurations use Sol with medium
 reasoning, and the managed model profiles inherit permissions, MCP, search,
@@ -543,6 +549,7 @@ for observed versions, validation, and selected development-tool recommendations
 | `-CodexModel` | `gpt-6.2-sol` | Default model for new installations |
 | `-CodexModelReasoningEffort` | `medium` | Balanced default reasoning; use the deep profile for difficult work |
 | `-CodexModelVerbosity` | `low` | Keep routine responses concise |
+| `-CodexPostTurnCompactThresholdPercent` | `80` | Turn-end compaction threshold; `0` disables this trigger; existing settings are preserved unless explicitly overridden |
 | `-CodexServiceTier` | `default` | Preserve account default service tier unless overridden |
 | `-CodexAppsDefaultToolsApprovalMode` | `writes` | Allow read-only app tools while prompting for writes |
 | `-CodexFetchMcpApprovalMode` | `prompt` | Keep broad fetch MCP tools interactive |

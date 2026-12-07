@@ -235,6 +235,9 @@ function Set-CodexUserDefaults {
     if (Test-CodexShouldConfigure 'CodexModelVerbosity') {
         Set-CodexTopLevelSetting 'model_verbosity' "`"$CodexModelVerbosity`""
     }
+    if (Test-CodexShouldConfigure 'CodexPostTurnCompactThresholdPercent') {
+        Set-CodexTopLevelSetting 'model_post_turn_compact_threshold_percent' ([string]$CodexPostTurnCompactThresholdPercent)
+    }
     if (Test-CodexShouldConfigure 'CodexServiceTier') {
         Set-CodexTopLevelSetting 'service_tier' "`"$CodexServiceTier`""
     }
